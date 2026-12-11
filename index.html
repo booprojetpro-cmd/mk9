@@ -50,11 +50,11 @@ window.SANDRE_CONFIG = {
 
   // Le studio (adresse affichée, itinéraire, heure locale)
   studio: {
-    street:   '3 rue des Fours à Chaux',
+    street:   '',
     postcode: '30320',
     city:     'Bezouce',
     region:   'Gard',
-    lat: 43.8866, lng: 4.4845
+    lat: 43.88, lng: 4.49
   },
 
   // BROKY (fiche du jeu, compte à rebours, code promo)
@@ -508,7 +508,7 @@ window.sgNotify = api;
 })();
 </script>
 
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sandregame.fr/#org","name":"Sandre Game","url":"https://sandregame.fr/","logo":{"@type":"ImageObject","url":"https://sandregame.fr/logostudiodecreationdujeux.png","width":1254,"height":1254},"image":"https://sandregame.fr/og-studio.jpg","description":"Studio indépendant de jeux vidéo basé à Nîmes, dans le Gard. Créateur de BROKY, VILLARD et ZALL.","email":"sandregame.fr@etik.com","foundingDate":"2025","address":{"@type":"PostalAddress","streetAddress":"3 rue des Fours à Chaux","postalCode":"30320","addressLocality":"Bezouce","addressRegion":"Occitanie","addressCountry":"FR"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"sandregame.fr@etik.com","availableLanguage":"French"},"member":[{"@type":"Person","name":"Oscar","jobTitle":"Direction du studio"}],"sameAs":["https://www.youtube.com/@sandregame","https://www.tiktok.com/@sandregame"]},{"@type":"WebSite","@id":"https://sandregame.fr/#site","url":"https://sandregame.fr/","name":"Sandre Game","inLanguage":"fr","publisher":{"@id":"https://sandregame.fr/#org"}},{"@type":"WebPage","@id":"https://sandregame.fr/","url":"https://sandregame.fr/","name":"Sandre Game — Studio indépendant de jeux vidéo à Nîmes (Gard)","inLanguage":"fr","isPartOf":{"@id":"https://sandregame.fr/#site"},"about":{"@id":"https://sandregame.fr/#org"},"primaryImageOfPage":"https://sandregame.fr/og-studio.jpg"},{"@type":"VideoGame","@id":"https://sandregame.fr/broky.html#game","name":"BROKY","url":"https://sandregame.fr/broky.html","image":"https://sandregame.fr/og-broky.jpg","publisher":{"@id":"https://sandregame.fr/#org"},"gamePlatform":["PC","Mac"],"datePublished":"2026-12-24"},{"@type":"VideoGame","@id":"https://sandregame.fr/villard.html#game","name":"VILLARD","url":"https://sandregame.fr/villard.html","publisher":{"@id":"https://sandregame.fr/#org"},"gamePlatform":["PC","Mac","Navigateur web"],"isAccessibleForFree":true}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sandregame.fr/#org","name":"Sandre Game","url":"https://sandregame.fr/","logo":{"@type":"ImageObject","url":"https://sandregame.fr/logostudiodecreationdujeux.png","width":1254,"height":1254},"image":"https://sandregame.fr/og-studio.jpg","description":"Studio indépendant de jeux vidéo basé à Nîmes, dans le Gard. Créateur de BROKY, VILLARD et ZALL.","email":"sandregame.fr@etik.com","foundingDate":"2025","address":{"@type":"PostalAddress","postalCode":"30320","addressLocality":"Bezouce","addressRegion":"Occitanie","addressCountry":"FR"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","email":"sandregame.fr@etik.com","availableLanguage":"French"},"member":[{"@type":"Person","name":"Oscar","jobTitle":"Direction du studio"}],"sameAs":["https://www.youtube.com/@sandregame","https://www.tiktok.com/@sandregame"]},{"@type":"WebSite","@id":"https://sandregame.fr/#site","url":"https://sandregame.fr/","name":"Sandre Game","inLanguage":"fr","publisher":{"@id":"https://sandregame.fr/#org"}},{"@type":"WebPage","@id":"https://sandregame.fr/","url":"https://sandregame.fr/","name":"Sandre Game — Studio indépendant de jeux vidéo à Nîmes (Gard)","inLanguage":"fr","isPartOf":{"@id":"https://sandregame.fr/#site"},"about":{"@id":"https://sandregame.fr/#org"},"primaryImageOfPage":"https://sandregame.fr/og-studio.jpg"},{"@type":"VideoGame","@id":"https://sandregame.fr/broky.html#game","name":"BROKY","url":"https://sandregame.fr/broky.html","image":"https://sandregame.fr/og-broky.jpg","publisher":{"@id":"https://sandregame.fr/#org"},"gamePlatform":["PC","Mac"],"datePublished":"2026-12-24"},{"@type":"VideoGame","@id":"https://sandregame.fr/villard.html#game","name":"VILLARD","url":"https://sandregame.fr/villard.html","publisher":{"@id":"https://sandregame.fr/#org"},"gamePlatform":["PC","Mac","Navigateur web"],"isAccessibleForFree":true}]}</script>
 
 <style>
 /* =====================================================================
@@ -1051,11 +1051,11 @@ html.rm .grain{animation:none}
       <p class="lieu__coords mono">43°53′ N<br>4°29′ E</p>
       <p class="lieu__head" id="lieuHead" aria-hidden="true"><span class="ln"><span>Nîmes,</span></span><span class="ln"><span>Gard.</span></span></p>
       <div class="lieu__info" id="lieuInfo">
-        <h2 class="lieu__addr" id="lieuTitle">Nîmes.<small><span class="sr">Adresse du studio : </span><span data-addr="street">3 rue des Fours à Chaux</span>, <span data-addr="city">30320 Bezouce</span></small></h2>
+        <h2 class="lieu__addr" id="lieuTitle">Nîmes.<small><span class="sr">Adresse du studio : </span><span data-addr="city">30320 Bezouce</span>, Gard</small></h2>
         <div class="lieu__side">
           <p>Le studio est installé aux portes de Nîmes. Presse, partenaires et créateurs y sont reçus sur rendez-vous.</p>
           <div class="lieu__cta">
-            <a class="btn btn--sun" id="routeLink" href="https://www.google.com/maps/dir/?api=1&amp;destination=3%20rue%20des%20Fours%20%C3%A0%20Chaux%2C%2030320%20Bezouce%2C%20France" target="_blank" rel="noopener" data-magnet><span class="btn__in"><span>Itinéraire</span><span aria-hidden="true">Itinéraire</span></span></a>
+            <a class="btn btn--sun" id="routeLink" href="https://www.google.com/maps/dir/?api=1&amp;destination=30320%20Bezouce%2C%20France" target="_blank" rel="noopener" data-magnet><span class="btn__in"><span>Itinéraire</span><span aria-hidden="true">Itinéraire</span></span></a>
             <a class="btn btn--line" data-mail="Rendez-vous au studio" href="mailto:sandregame.fr@etik.com" data-magnet><span class="btn__in"><span>Prendre rendez-vous</span><span aria-hidden="true">Prendre rendez-vous</span></span></a>
           </div>
           <p class="lieu__clock mono">Heure locale&nbsp;: <b data-clock>--:--</b></p>
@@ -1145,7 +1145,7 @@ html.rm .grain{animation:none}
         <dl class="dl">
           <div><dt>Responsable de publication</dt><dd data-co="director">Oscar Sander</dd></div>
           <div><dt>Siège social</dt><dd data-co="address">99 rue de la Noue, 89000 Auxerre, France</dd></div>
-          <div><dt>Studio</dt><dd>3 rue des Fours à Chaux, 30320 Bezouce, France</dd></div>
+          <div><dt>Studio</dt><dd>30320 Bezouce, France</dd></div>
           <div><dt>Email</dt><dd><a data-co="email" data-co-mail href="mailto:sandregame.fr@etik.com">sandregame.fr@etik.com</a></dd></div>
           <div><dt>Téléphone</dt><dd data-co="phone">+33 7 44 80 14 99</dd></div>
         </dl>
@@ -1575,7 +1575,7 @@ void main(){ vec2 p = vec2(vQ.x * 1.25, vQ.y * 1.45); vec2 q = abs(p) - uHalf; f
     x.fillStyle = '#0B0A08'; x.fillRect(1180, 600, 640, 56);
     x.fillStyle = '#FFD20A'; x.font = '700 30px "JetBrains Mono", monospace'; x.fillText('SANDRE GAME — PLAQUE N° 001', 1204, 640);
     x.fillStyle = '#0B0A08'; x.font = '500 28px "JetBrains Mono", monospace';
-    ['3 RUE DES FOURS À CHAUX', '30320 BEZOUCE — GARD', 'FABRIQUÉ À LA MAIN, 2025'].forEach((t, i) => x.fillText(t, 1204, 712 + i * 44));
+    ['SANDRE GAME', '30320 BEZOUCE — GARD', 'FABRIQUÉ À LA MAIN, 2025'].forEach((t, i) => x.fillText(t, 1204, 712 + i * 44));
     x.restore();
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);

@@ -1034,7 +1034,7 @@ html.rm [data-rv]{opacity:1;transform:none}
             <div class="box3d__float">
               <div class="box3d__tilt" id="boxTilt">
                 <div class="box3d__obj" id="boxObj">
-                  <div class="box3d__face box3d__front" id="boxFront"><img src="img/couverture.webp" alt="" width="1024" height="1536" decoding="async"></div>
+                  <div class="box3d__face box3d__front" id="boxFront"><img src="bulldog/img/boites/broky/face.webp" alt="" width="800" height="1200" decoding="async"></div>
                   <div class="box3d__face box3d__back"></div>
                   <div class="box3d__face box3d__spine"><b>BROKY</b><small>18+</small></div>
                   <div class="box3d__face box3d__right"></div>
@@ -1259,7 +1259,7 @@ function watchImg(img, box, file) {
   img.addEventListener('error', fail, { once: true });
 }
 $$('img[data-file]').forEach(img => watchImg(img, img.parentElement, img.dataset.file));
-watchImg($('#boxFront img'), $('#boxFront'), 'img/couverture.webp — 1024×1536');
+watchImg($('#boxFront img'), $('#boxFront'), 'bulldog/img/boites/broky/face.webp — 800×1200');
 
 /* Liens des réseaux depuis les réglages */
 $$('[data-link]').forEach(a => {
