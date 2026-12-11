@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BULLDOG — Le jeu de culture et de crime dans le Paris souterrain</title>
+<meta name="description" content="Tout perdu au poker, il te reste une cave. Cultive, vends, compose avec les clans et la police dans Paris. BULLDOG : gratuit, solo et multijoueur, dans ton navigateur.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Sandre Game">
+<meta name="theme-color" content="#050706">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="canonical" href="https://sandregame.fr/bulldogpage.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Sandre Game">
+<meta property="og:url" content="https://sandregame.fr/bulldogpage.html">
+<meta property="og:title" content="BULLDOG — Tout perdu au poker. Il te reste une cave.">
+<meta property="og:description" content="Le jeu de culture et de crime dans le Paris souterrain. Gratuit, solo et multijoueur, dans ton navigateur.">
+<meta property="og:image" content="https://sandregame.fr/img/bulldog/og-bulldog.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BULLDOG, un jeu Sandre Game : la boîte du jeu devant une rue de Paris, la nuit">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BULLDOG — Tout perdu au poker. Il te reste une cave.">
+<meta name="twitter:description" content="Le jeu de culture et de crime dans le Paris souterrain. Gratuit, solo et multijoueur, dans ton navigateur.">
+<meta name="twitter:image" content="https://sandregame.fr/img/bulldog/og-bulldog.jpg">
+<meta name="twitter:image:alt" content="BULLDOG, un jeu Sandre Game : la boîte du jeu devant une rue de Paris, la nuit">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050706'/%3E%3Cpath fill='%2342e05f' fill-rule='evenodd' d='M16 10h20c8.3 0 13 4.4 13 10.8 0 4-2 7-5.6 8.6 4.7 1.4 7.6 5.1 7.6 10.2C51 47.6 45.4 54 36 54H16zm10 8v9h8.4c3 0 4.6-1.7 4.6-4.5S37.4 18 34.4 18zm0 17v11h9.6c3.4 0 5.4-2.1 5.4-5.5S39 35 35.6 35z'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="img/bulldog/hero-1.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   RÉGLAGES DE LA PAGE BULLDOG : c'est la seule partie à modifier
+   ===================================================================== */
+window.BULLDOG_CONFIG = {
+  // La version jouable : tous les boutons « Jouer » ouvrent ce fichier
+  jeu: 'bulldog-v11.html',
+
+  // Le trailer YouTube (ce qui suit « embed/ » ou « v= » dans le lien)
+  trailer: 'nxnJ2sT83rY',
+
+  // Réseaux
+  liens: {
+    youtube: 'https://www.youtube.com/@sandregame/videos',
+    tiktok:  'https://www.tiktok.com/@sandregame'
+  }
+};
+document.documentElement.classList.add('js');
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"VideoGame","@id":"https://sandregame.fr/bulldogpage.html#jeu","name":"BULLDOG","url":"https://sandregame.fr/bulldogpage.html","image":["https://sandregame.fr/img/bulldog/og-bulldog.jpg","https://sandregame.fr/img/bulldog/culture.webp","https://sandregame.fr/img/bulldog/paris.webp"],"description":"Jeu 3D à la première personne dans un Paris souterrain et nocturne. Tu as tout perdu au poker, il te reste une cave : tu cultives, tu vends, tu composes avec les clans et la police. Gratuit, solo et multijoueur, jouable dans le navigateur.","genre":["Simulation","Action","Aventure"],"gamePlatform":["Navigateur web","PC","Mac"],"applicationCategory":"Game","playMode":["SinglePlayer","MultiPlayer"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","url":"https://sandregame.fr/bulldogpage.html"},"inLanguage":"fr","contentRating":"Déconseillé aux moins de 18 ans","typicalAgeRange":"18-","author":{"@id":"https://sandregame.fr/#org"},"publisher":{"@id":"https://sandregame.fr/#org"}},
+{"@type":"Organization","@id":"https://sandregame.fr/#org","name":"Sandre Game","url":"https://sandregame.fr/","sameAs":["https://www.youtube.com/@sandregame","https://www.tiktok.com/@sandregame"]}
+]}
+</script>
+<style>
+/* =====================================================================
+   BULLDOG : noir de cave, le vert de la boîte, la crème du logo.
+   Une page simple : héros, trailer, quatre images, jouer.
+   ===================================================================== */
+:root{
+  --bg:#050706; --g1:#0a0e0c; --line:rgba(238,243,239,.1);
+  --acc:#42e05f; --tx:#eef3ef; --mu:#8f9a92; --cream:#fbf1d2;
+  --ar:'Archivo',system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --pad:clamp(20px,5vw,84px);
+  --ease:cubic-bezier(.2,.75,.15,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg);scroll-behavior:smooth}
+body{font:400 17px/1.6 var(--ar);color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:clip}
+img,svg,iframe{display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:var(--acc);color:#04140a}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+
+/* -------- boutons -------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;padding:0 30px;border-radius:4px;font:800 14px/1 var(--ar);font-stretch:110%;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;transition:transform .3s var(--ease),background-color .3s,color .3s,border-color .3s,box-shadow .3s}
+.btn svg{width:11px;height:13px;fill:currentColor}
+.btn--p{background:var(--acc);color:#04140a;box-shadow:0 10px 40px -12px rgba(66,224,95,.6)}
+.btn--g{border:1px solid rgba(238,243,239,.28);color:var(--tx)}
+.btn--sm{height:40px;padding:0 18px;font-size:12px}
+.btn--xl{height:66px;padding:0 40px;font-size:15px}
+@media (hover:hover){
+  .btn--p:hover{transform:translateY(-2px);box-shadow:0 16px 50px -12px rgba(66,224,95,.75)}
+  .btn--g:hover{border-color:var(--tx);background:rgba(238,243,239,.06)}
+}
+.btn:active{transform:translateY(1px)}
+
+/* -------- barre du haut -------- */
+.nav{position:fixed;left:0;right:0;top:0;z-index:20;height:76px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);transition:background-color .4s,border-color .4s,height .4s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(5,7,6,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:var(--line);height:64px}
+.nav__logo svg{height:22px;width:auto;fill:var(--cream)}
+
+/* -------- feuilles : au bord de l'écran, floues, comme au premier plan -------- */
+.leaf{position:absolute;pointer-events:none;user-select:none;width:var(--s);height:auto;transform-origin:50% 50%;animation:sway var(--t,11s) ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes sway{0%,100%{transform:rotate(var(--r)) translate3d(0,0,0)}50%{transform:rotate(calc(var(--r) + 3deg)) translate3d(0,-6px,0)}}
+
+/* -------- héros -------- */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+.hero__bg{position:absolute;inset:0;z-index:-2}
+.hero__bg img{width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:
+  linear-gradient(90deg,rgba(5,7,6,.92) 0%,rgba(5,7,6,.6) 38%,rgba(5,7,6,.1) 70%),
+  linear-gradient(0deg,var(--bg) 0%,rgba(5,7,6,.4) 26%,rgba(5,7,6,0) 50%),
+  linear-gradient(180deg,rgba(5,7,6,.6),rgba(5,7,6,0) 20%)}
+.hero__in{width:100%;max-width:1320px;margin:0 auto;padding:0 var(--pad) clamp(70px,13vh,140px)}
+.hero__logo{width:clamp(270px,40vw,600px);height:auto;fill:var(--cream);filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+.hero__tag{margin-top:clamp(20px,3vh,30px);font:600 clamp(21px,2vw,28px)/1.3 var(--ar);letter-spacing:-.01em;color:var(--cream)}
+.hero__tag span{display:block;color:var(--mu)}
+.hero__cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(28px,4.5vh,44px)}
+.hero__meta{margin-top:22px;font:600 12px/1.5 var(--ar);letter-spacing:.18em;text-transform:uppercase;color:var(--mu)}
+.hero__meta span{white-space:nowrap}
+.hero__meta i{display:inline-block;width:4px;height:4px;margin:0 12px;background:var(--acc);vertical-align:.25em}
+.hero .leaf--a{--s:clamp(300px,36vw,620px);--r:212deg;right:calc(var(--s) * -.36);top:calc(var(--s) * -.34)}
+.hero .leaf--b{--s:clamp(240px,26vw,440px);--r:-28deg;--t:13s;--d:-4s;right:calc(var(--s) * -.3);bottom:calc(var(--s) * -.4)}
+
+/* -------- titres de section -------- */
+.sec{position:relative;padding:clamp(90px,13vw,170px) 0}
+.h2{font:800 clamp(38px,5vw,72px)/.95 var(--ar);font-stretch:72%;letter-spacing:-.005em;text-transform:uppercase;color:var(--tx)}
+.kicker{font:700 12px/1 var(--ar);letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+
+/* -------- trailer -------- */
+.trailer{text-align:center;padding-top:clamp(40px,6vw,80px)}
+.trailer .h2{margin-top:18px}
+.screen{position:relative;max-width:1120px;margin:clamp(36px,5vw,56px) auto 0;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--line),0 40px 100px -30px rgba(0,0,0,.9),0 0 120px -40px rgba(66,224,95,.25)}
+.screen a,.screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.screen img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease),opacity .6s}
+.screen a::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 50%,rgba(5,7,6,0),rgba(5,7,6,.55))}
+.play{position:absolute;left:50%;top:50%;z-index:1;width:84px;height:84px;margin:-42px 0 0 -42px;display:grid;place-items:center;border-radius:50%;background:var(--acc);color:#04140a;box-shadow:0 0 0 12px rgba(66,224,95,.16);transition:transform .4s var(--ease),box-shadow .4s}
+.play svg{width:24px;height:28px;margin-left:5px;fill:currentColor}
+@media (hover:hover){.screen a:hover img{transform:scale(1.03)}.screen a:hover .play{transform:scale(1.08);box-shadow:0 0 0 18px rgba(66,224,95,.14)}}
+
+/* -------- quatre images, quatre textes -------- */
+.feats{display:flex;flex-direction:column;gap:clamp(90px,12vw,170px)}
+.feat{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:clamp(36px,6vw,96px)}
+.feat--r .feat__img{order:2}
+.feat__img{position:relative;aspect-ratio:16/10;border-radius:6px;overflow:hidden;background:var(--g1);box-shadow:0 0 0 1px var(--line),0 40px 90px -40px rgba(0,0,0,.95)}
+.feat__img img{width:100%;height:100%;object-fit:cover}
+.feat__n{font:700 13px/1 var(--ar);letter-spacing:.2em;color:var(--acc)}
+.feat .h2{margin-top:20px;font-size:clamp(36px,4.2vw,62px)}
+.feat__p{margin-top:22px;max-width:40ch;font-size:clamp(16px,1.25vw,18.5px);line-height:1.65;color:var(--mu)}
+
+/* -------- jouer -------- */
+.jouer{overflow:hidden;isolation:isolate;background:radial-gradient(70% 70% at 30% 55%,rgba(30,140,50,.18),rgba(5,7,6,0) 70%),var(--bg);border-top:1px solid var(--line)}
+.jouer .leaf{opacity:.55}
+.jouer .leaf--c{--s:clamp(300px,32vw,520px);--r:-32deg;--t:14s;left:calc(var(--s) * -.32);top:calc(var(--s) * -.12)}
+.jouer .leaf--d{--s:clamp(240px,26vw,420px);--r:148deg;--t:12s;--d:-5s;right:calc(var(--s) * -.3);bottom:calc(var(--s) * -.36)}
+.jouer__in{position:relative;display:grid;grid-template-columns:auto minmax(0,500px);justify-content:center;align-items:center;gap:clamp(50px,9vw,150px)}
+.jouer__txt .h2{margin-top:18px;font-size:clamp(54px,7vw,104px);color:var(--cream)}
+.jouer__p{margin-top:20px;max-width:34ch;font-size:clamp(17px,1.4vw,20px);color:var(--mu)}
+.jouer__txt .btn{margin-top:34px}
+.jouer__note{margin-top:18px;font-size:14px;color:var(--mu)}
+.touch{display:none;margin-top:18px;font-size:14px;color:var(--mu)}
+.touch button{margin-left:6px;color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.is-touch .touch{display:block}
+.is-touch .jouer__note{display:none}
+
+/* la boîte, en 3D, comme sur la page du studio */
+.box{--w:clamp(220px,24vw,340px);--h:calc(var(--w) * 1.5);--d:calc(var(--w) * .11);position:relative;width:calc(var(--w) * 1.25);height:calc(var(--h) + 70px);display:grid;place-items:start center;perspective:2000px;perspective-origin:50% 35%;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.box.is-drag{cursor:grabbing}
+.box__float{position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;animation:float 6.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-12px,0)}}
+.box__obj{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,-4deg)) rotateY(var(--ry,26deg))}
+.f{position:absolute;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#0b0b0b}
+.f img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.f::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--sh,0);pointer-events:none}
+.f--front{inset:0;transform:translateZ(calc(var(--d) / 2));border-radius:2px 4px 4px 2px}
+.f--back{inset:0;transform:rotateY(180deg) translateZ(calc(var(--d) / 2));border-radius:4px 2px 2px 4px}
+.f--spine,.f--side{top:0;height:100%;width:var(--d);left:calc(50% - var(--d) / 2)}
+.f--spine{transform:rotateY(-90deg) translateZ(calc(var(--w) / 2))}
+.f--side{transform:rotateY(90deg) translateZ(calc(var(--w) / 2));background:linear-gradient(90deg,#060606,#1a1a1a 18%,#0e0e0e 30%,#151515 62%,#2a2a2a 80%,#0a0a0a)}
+.f--top,.f--bot{left:0;width:100%;height:var(--d);top:calc(50% - var(--d) / 2);background:linear-gradient(90deg,#0a0a0a,#1d1d1d 50%,#0c0c0c)}
+.f--top{transform:rotateX(90deg) translateZ(calc(var(--h) / 2))}
+.f--bot{transform:rotateX(-90deg) translateZ(calc(var(--h) / 2))}
+.gloss{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(112deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.2) 45%,rgba(255,255,255,.05) 50%,rgba(255,255,255,0) 60%) var(--gx,70%) 0/260% 100% no-repeat,linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 30%,rgba(0,0,0,.08));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 3px 0 0 rgba(0,0,0,.28)}
+.f--back .gloss{--gx:var(--gxb,70%)}
+.box__shadow{position:absolute;left:50%;bottom:4px;width:calc(var(--w) * 1.25);height:36px;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),rgba(0,0,0,0));animation:shadow 6.5s ease-in-out infinite}
+@keyframes shadow{0%,100%{scale:1}50%{scale:.88;opacity:.75}}
+
+/* -------- pied de page -------- */
+.foot{border-top:1px solid var(--line);padding:30px 0 36px}
+.foot .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 30px}
+.foot__logo svg{height:16px;width:auto;fill:var(--cream)}
+.foot nav{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:13.5px;color:var(--mu)}
+.foot nav a{transition:color .3s}
+@media (hover:hover){.foot nav a:hover{color:var(--tx)}}
+.foot small{font-size:13px;color:var(--mu)}
+.foot small b{display:inline-grid;place-items:center;height:22px;padding:0 6px;margin-left:12px;border:1px solid var(--line);border-radius:3px;font-size:11px;color:var(--tx)}
+
+/* -------- petits écrans -------- */
+@media (max-width:860px){
+  .feat{grid-template-columns:1fr;gap:28px}
+  .feat--r .feat__img{order:0}
+  .jouer__in{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .jouer__p{margin-left:auto;margin-right:auto}
+  .box{--w:clamp(200px,56vw,280px)}
+}
+@media (max-width:600px){
+  .nav{height:64px}
+  .hero{min-height:92svh}
+  .hero::before{background:linear-gradient(0deg,var(--bg) 4%,rgba(5,7,6,.78) 45%,rgba(5,7,6,.35) 75%,rgba(5,7,6,.55))}
+  .hero__cta .btn{flex:1 1 100%}
+  .hero__meta i{margin:0 8px}
+  .hero .leaf--a{--s:300px}
+  .hero .leaf--b{display:none}
+  .play{width:66px;height:66px;margin:-33px 0 0 -33px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .leaf,.box__float,.box__shadow{animation:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="logo" d="M819.5 0.5L794 30L794 203.5L819.5 230L869 230L879.5 222L884 230L916 230L916 88L857 88L857 136.5L869 136.5L869 179.5L848 179.5L848 48.5L869 48.5L869 69L916 69L916 18L901 0.5zM687.5 0.5L662 30L662 203.5L687.5 230L760 230L785 203.5L785 30L760 0.5zM735 48.5L735 179.5L715 179.5L715 48.5zM523 0.5L523 230L625 230L654 198L654 30L625 0.5zM579 48.5L596 48.5L600 53.5L600 179.5L579 179.5zM409 0.5L409 230L514 230L514 179.5L465 179.5L465 0.5zM293 0.5L293 230L399 230L399 179.5L348 179.5L348 0.5zM149 0.5L149 203.5L171 230L260 230L283 203.5L283 0.5L226.5 0.5L226.5 179.5L206 179.5L206 0.5zM0 0.5L0 230L114 230L139 203.5L139 128.5L118 109L139 88L139 25.5L114 0.5zM58 136.5L82 136.5L82 179.5L58 179.5zM58 48.5L82 48.5L82 83L79 88L58 88z"/></defs></svg>
+
+<header class="nav" id="nav">
+  <a class="nav__logo" href="#haut" aria-label="BULLDOG, haut de page"><svg viewBox="0 0 916 231"><use href="#logo"/></svg></a>
+  <a class="btn btn--p btn--sm" data-game href="bulldog-v11.html">Jouer</a>
+</header>
+
+<main>
+  <!-- ============================== HÉROS ============================== -->
+  <section class="hero" id="haut" aria-labelledby="titre">
+    <div class="hero__bg"><img src="img/bulldog/hero-1.webp" alt="" width="1920" height="1200" fetchpriority="high" decoding="async"></div>
+    <img class="leaf leaf--a" src="img/bulldog/feuille-flou.webp" alt="" aria-hidden="true" width="422" height="441">
+    <img class="leaf leaf--b" src="img/bulldog/feuille-flou.webp" alt="" aria-hidden="true" width="422" height="441">
+    <div class="hero__in">
+      <h1 id="titre"><svg class="hero__logo" viewBox="0 0 916 231" role="img" aria-label="BULLDOG"><use href="#logo"/></svg></h1>
+      <p class="hero__tag">Tout perdu au poker.<span>Il te reste une cave.</span></p>
+      <div class="hero__cta">
+        <a class="btn btn--p" data-game href="bulldog-v11.html"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Jouer gratuitement</a>
+        <a class="btn btn--g" href="#trailer">Voir le trailer</a>
+      </div>
+      <p class="hero__meta"><span>Gratuit</span><i></i><span>Solo et multijoueur</span><i></i><span>Dans ton navigateur</span></p>
+    </div>
+  </section>
+
+  <!-- ============================== TRAILER ============================== -->
+  <section class="sec trailer" id="trailer" aria-labelledby="titre-trailer">
+    <div class="wrap">
+      <p class="kicker">Le trailer</p>
+      <h2 class="h2" id="titre-trailer">Bienvenue à Paris.</h2>
+      <div class="screen">
+        <a data-trailer href="https://www.youtube.com/watch?v=nxnJ2sT83rY" target="_blank" rel="noopener" aria-label="Lancer le trailer de BULLDOG">
+          <img src="img/bulldog/trailer.webp" alt="" width="1600" height="900" loading="lazy" decoding="async">
+          <span class="play" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== LE JEU ============================== -->
+  <section class="sec" id="jeu" aria-label="Le jeu" style="padding-top:clamp(30px,5vw,70px)">
+    <div class="wrap feats">
+      <article class="feat" aria-labelledby="t1">
+        <figure class="feat__img"><img src="img/bulldog/culture.webp" alt="Capture de BULLDOG : Une salle de culture : des dizaines de plants en fleur sous les lampes." width="1600" height="1000" loading="lazy" decoding="async"></figure>
+        <div class="feat__txt">
+          <p class="feat__n">01</p>
+          <h2 class="h2" id="t1">Une cave.<br>Des graines.</h2>
+          <p class="feat__p">Installe ton matériel, soigne chaque plante et récolte une qualité dont les clients se souviendront.</p>
+        </div>
+      </article>
+      <article class="feat feat--r" aria-labelledby="t2">
+        <figure class="feat__img"><img src="img/bulldog/clans.webp" alt="Capture de BULLDOG : Le hangar d’un clan, des rangées de plants sous des panneaux lumineux." width="1600" height="1000" loading="lazy" decoding="async"></figure>
+        <div class="feat__txt">
+          <p class="feat__n">02</p>
+          <h2 class="h2" id="t2">Trois clans.<br>Un seul contrat.</h2>
+          <p class="feat__p">Les Loups, La Maison et Le Douze se partagent Paris. Signe avec l’un d’eux, ou reste seul et garde ta marge.</p>
+        </div>
+      </article>
+      <article class="feat" aria-labelledby="t3">
+        <figure class="feat__img"><img src="img/bulldog/paris.webp" alt="Capture de BULLDOG : La Seine la nuit, les quais éclairés et la tour Eiffel illuminée." width="1600" height="1000" loading="lazy" decoding="async"></figure>
+        <div class="feat__txt">
+          <p class="feat__n">03</p>
+          <h2 class="h2" id="t3">Paris,<br>la nuit.</h2>
+          <p class="feat__p">Des quais aux ruelles, explore la ville à la première personne, du jour à la nuit. Chaque quartier a ses règles.</p>
+        </div>
+      </article>
+      <article class="feat feat--r" aria-labelledby="t4">
+        <figure class="feat__img"><img src="img/bulldog/rue.webp" alt="Capture de BULLDOG : Une voiture de police devant le commissariat, la nuit." width="1600" height="1000" loading="lazy" decoding="async"></figure>
+        <div class="feat__txt">
+          <p class="feat__n">04</p>
+          <h2 class="h2" id="t4">La rue<br>ne pardonne pas.</h2>
+          <p class="feat__p">Vends, tiens tes rendez-vous, évite la police. Et sois prêt quand ça dégénère.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============================== JOUER ============================== -->
+  <section class="sec jouer" id="jouer" aria-labelledby="titre-jouer">
+    <img class="leaf leaf--c" src="img/bulldog/feuille.webp" alt="" aria-hidden="true" width="422" height="480">
+    <img class="leaf leaf--d" src="img/bulldog/feuille.webp" alt="" aria-hidden="true" width="422" height="480">
+    <div class="wrap jouer__in">
+      <div class="box" id="box" aria-hidden="true">
+        <div class="box__float"><div class="box__obj" id="boxObj">
+          <div class="f f--front"><img src="img/boites/bulldog/face.webp" alt="" loading="lazy" decoding="async" draggable="false"><i class="gloss"></i></div>
+          <div class="f f--back"><img src="img/boites/bulldog/dos.webp" alt="" loading="lazy" decoding="async" draggable="false"><i class="gloss"></i></div>
+          <div class="f f--spine"><img src="img/boites/bulldog/tranche.webp" alt="" loading="lazy" decoding="async" draggable="false"></div>
+          <div class="f f--side"></div><div class="f f--top"></div><div class="f f--bot"></div>
+        </div></div>
+        <i class="box__shadow"></i>
+      </div>
+      <div class="jouer__txt">
+        <p class="kicker">Jouer</p>
+        <h2 class="h2" id="titre-jouer">Gratuit.</h2>
+        <p class="jouer__p">Seul ou à plusieurs, directement dans ton navigateur. Rien à installer.</p>
+        <a class="btn btn--p btn--xl" data-game href="bulldog-v11.html"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>Jouer gratuitement</a>
+        <p class="jouer__note">Sur ordinateur, au clavier et à la souris ou à la manette.</p>
+        <p class="touch">BULLDOG se joue sur ordinateur.<button type="button" data-share>Envoie-toi le lien</button></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="foot__logo" href="#haut" aria-label="BULLDOG, haut de page"><svg viewBox="0 0 916 231"><use href="#logo"/></svg></a>
+    <nav aria-label="Liens">
+      <a href="index.html">Sandre Game</a>
+      <a data-link="youtube" href="https://www.youtube.com/@sandregame/videos" target="_blank" rel="noopener">YouTube</a>
+      <a data-link="tiktok" href="https://www.tiktok.com/@sandregame" target="_blank" rel="noopener">TikTok</a>
+      <a href="index.html#mentions-legales">Mentions légales</a>
+      <a href="index.html#confidentialite">Confidentialité</a>
+    </nav>
+    <small>© 2026 Sandre Game<b>18+</b></small>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+const CFG = window.BULLDOG_CONFIG || {};
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+// réglages
+if (CFG.jeu) $$('[data-game]').forEach((a) => a.setAttribute('href', CFG.jeu));
+const L = CFG.liens || {};
+$$('[data-link]').forEach((a) => { if (L[a.dataset.link]) a.setAttribute('href', L[a.dataset.link]); });
+const TRAILER = String(CFG.trailer || 'nxnJ2sT83rY').trim();
+
+// barre du haut : pleine dès qu'on quitte le héros
+new IntersectionObserver(([e]) => $('#nav').classList.toggle('solid', !e.isIntersecting), { rootMargin: '-80px 0px 0px 0px', threshold: 0 }).observe($('.hero__in'));
+
+// trailer : l'affiche laisse place au lecteur
+const poster = $('[data-trailer]');
+poster.setAttribute('href', 'https://www.youtube.com/watch?v=' + encodeURIComponent(TRAILER));
+poster.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+  e.preventDefault();
+  const f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(TRAILER) + '?autoplay=1&rel=0';
+  f.title = 'Trailer de BULLDOG';
+  f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.allowFullscreen = true;
+  poster.replaceWith(f);
+});
+
+// la boîte : elle suit un peu la souris, on la fait tourner à la main, un appui la retourne
+{
+  const box = $('#box'), obj = $('#boxObj'), sec = $('#jouer');
+  const faces = ['front', 'back', 'spine', 'side'].map((n) => $('.f--' + n, box));
+  const REST = 26, RX = -4, LX = .34, LZ = .94;
+  let ry = REST, rx = RX, vy = 0, tx = 0, ty = 0, goal = null, drag = null, idle = 0, raf = 0, on = false, last = 0;
+  const shade = (nx, nz) => (.64 * Math.pow(1 - Math.max(0, nx * LX + nz * LZ), 1.35)).toFixed(3);
+  function apply() {
+    obj.style.setProperty('--ry', ry.toFixed(2) + 'deg'); obj.style.setProperty('--rx', rx.toFixed(2) + 'deg');
+    const a = ry * Math.PI / 180, s = Math.sin(a), c = Math.cos(a);
+    [[s, c], [-s, -c], [-c, s], [c, -s]].forEach(([x, z], i) => faces[i].style.setProperty('--sh', shade(x, z)));
+    const n = ((((ry + 180) % 360) + 360) % 360) - 180, nb = (((ry % 360) + 360) % 360) - 180;
+    obj.style.setProperty('--gx', clamp(70 - (n - REST) * 1.8, -60, 160).toFixed(1) + '%');
+    obj.style.setProperty('--gxb', clamp(70 - nb * 1.8, -60, 160).toFixed(1) + '%');
+  }
+  function tick(now) {
+    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    if (!drag) {
+      if (Math.abs(vy) > 2) { ry += vy * dt; vy *= Math.pow(.06, dt); idle = 0; }
+      else if (goal !== null) { vy = 0; ry += (goal - ry) * Math.min(1, dt * 7); if (Math.abs(goal - ry) < .05) { ry = goal; goal = null; } idle = 0; }
+      else {
+        vy = 0; idle += dt;
+        if (idle > 4.5) { const t = REST + tx + 360 * Math.round((ry - REST - tx) / 360); ry += (t - ry) * Math.min(1, dt * 2.8); }
+      }
+      rx += (RX + ty - rx) * Math.min(1, dt * 4);
+    }
+    apply();
+    if (on || drag || Math.abs(vy) > 2 || goal !== null) raf = requestAnimationFrame(tick);
+  }
+  const go = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on) go(); }, { rootMargin: '100px' }).observe(box);
+  if (fine && !reduce) {
+    sec.addEventListener('pointermove', (e) => {
+      if (drag) return;
+      const r = box.getBoundingClientRect();
+      tx = clamp((e.clientX - (r.left + r.width / 2)) / innerWidth * 36, -12, 12);
+      ty = clamp(-(e.clientY - (r.top + r.height / 2)) / innerHeight * 16, -7, 7);
+      if (idle > 4.5 || goal === null) go();
+    });
+    sec.addEventListener('pointerleave', () => { tx = ty = 0; go(); });
+  }
+  box.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, t: performance.now(), moved: false, type: e.pointerType };
+    vy = 0; goal = null;
+    try { box.setPointerCapture(e.pointerId); } catch (_) {}
+    go();
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const now = performance.now(), dx = e.clientX - drag.x, dt = Math.max(1, now - drag.t) / 1000;
+    if (!drag.moved) {
+      const ax = Math.abs(e.clientX - drag.x0), ay = Math.abs(e.clientY - drag.y);
+      if (ax < 5 && ay < 5) return;
+      if (drag.type !== 'mouse' && ay > ax * 1.2) { end(true); return; }   // geste vertical : la page défile
+      drag.moved = true; box.classList.add('is-drag');
+    }
+    ry += dx * .5; vy = dx * .5 / dt; drag.x = e.clientX; drag.t = now; idle = 0;
+    apply();
+  });
+  function end(cancel) {
+    if (!drag) return;
+    const d = drag; drag = null; box.classList.remove('is-drag');
+    if (!d.moved && !cancel) { goal = 180 * Math.round(ry / 180) + 180; vy = 0; }
+    else { if (performance.now() - d.t > 90) vy = 0; vy = clamp(vy, -900, 900); }
+    idle = 0; go();
+  }
+  box.addEventListener('pointerup', () => end(false));
+  box.addEventListener('pointercancel', () => end(true));
+  apply();
+}
+
+// sur téléphone : le jeu se lance sur ordinateur, on peut s'envoyer le lien
+if (matchMedia('(hover: none) and (pointer: coarse)').matches) document.documentElement.classList.add('is-touch');
+$$('[data-share]').forEach((b) => b.addEventListener('click', async () => {
+  const url = location.href.split('#')[0];
+  if (navigator.share) { try { await navigator.share({ title: 'BULLDOG', text: 'BULLDOG, le jeu gratuit de Sandre Game, à jouer sur ordinateur.', url }); } catch (_) {} return; }
+  try { await navigator.clipboard.writeText(url); b.textContent = 'Lien copié'; } catch (_) {}
+}));
+})();
+</script>
+</body>
+</html>
