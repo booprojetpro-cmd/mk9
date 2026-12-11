@@ -374,13 +374,24 @@ body.padlock11 canvas, body.pad11.padlock11 { cursor: none; }
 .mpin .mpfs { display: flex; justify-content: center; gap: 12px; min-height: 0; flex-wrap: wrap; margin-bottom: 6px; } .mpin .mpfs:empty { display: none; } .mpin .mpfs .mpf { width: 56px; height: 56px; } .mpin .mpfs .mpf { position: relative; } .mpin .mpfs .mpf i { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); font: 400 9px var(--hd); font-style: normal; padding: 0 4px; color: var(--k); background: var(--v); border: 2px solid var(--k); border-radius: 6px; white-space: nowrap; }
 .mpbusy { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 30px; text-align: center; background: rgba(27,35,32,.94); border-radius: 18px; font: 700 16px var(--tx); color: var(--w); }
 .mpbusy::before { content: ''; width: 34px; height: 34px; border: 5px solid var(--v); border-right-color: transparent; border-radius: 50%; animation: c11spin .7s linear infinite; } .mpbusy.err::before { display: none; } .mpbusy.err { color: var(--or); }
+#mp11load { position: fixed; inset: 0; z-index: 96; display: flex; align-items: center; justify-content: center; background: var(--g2); overflow: hidden; transition: opacity .7s; } #mp11load.off { opacity: 0; pointer-events: none; }
+#mp11load .lbox { width: min(560px, 92vw); } #mp11load .llogo { width: 200px; height: 200px; } #mp11load .word { font-size: 66px; }
+#mp11load h2 { margin-top: 8px; font: 400 24px var(--hd); color: var(--w); -webkit-text-stroke: 7px var(--k); paint-order: stroke fill; text-transform: uppercase; }
+#mp11load p { display: flex; align-items: center; gap: 12px; min-height: 26px; margin-top: 14px; font: 700 16px var(--tx); color: var(--g6); text-shadow: 0 2px 4px #000; } #mp11load p b { color: var(--v); }
+#mp11load p::before { content: ''; flex: none; width: 18px; height: 18px; border: 4px solid var(--v); border-right-color: transparent; border-radius: 50%; animation: c11spin .7s linear infinite; }
+#mp11load .mpfs { display: flex; justify-content: center; gap: 14px; margin-top: 18px; } #mp11load .mpfs:empty { display: none; }
+#mp11load .mpf { position: relative; width: 58px; height: 58px; overflow: visible; opacity: .55; transition: opacity .3s; } #mp11load .mpf.ok { opacity: 1; border-color: var(--v); } #mp11load .mpf img { border-radius: 9px; }
+#mp11load .mpf i { position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); font: 400 9px var(--hd); font-style: normal; padding: 0 5px; color: var(--k); background: var(--g6); border: 2px solid var(--k); border-radius: 6px; white-space: nowrap; } #mp11load .mpf.ok i { background: var(--v); }
+#mp11load .b6 { margin-top: 20px; }
+#mp11go { position: fixed; left: 50%; top: 57%; z-index: 12; pointer-events: none; padding: 11px 20px 10px; font: 400 19px var(--hd); text-transform: uppercase; color: var(--k); background: var(--v); border: var(--bd); border-radius: 14px; box-shadow: 0 5px 0 var(--k); transform: translateX(-50%); animation: mp11hop 1.3s ease-in-out infinite; } @keyframes mp11hop { 50% { transform: translate(-50%, -5px); } }
+.mp11t u { text-decoration: none; font: 700 11px var(--tx); color: var(--k); background: #ffc53d; padding: 1px 7px; border: 2px solid var(--k); border-radius: 8px; } .mphost { color: var(--v); font-weight: 800; }
 /* en jeu : étiquettes au-dessus des potes, chat, notifications */
 #mp11tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .mp11t { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap; opacity: 0; will-change: transform, opacity; }
 .mp11t > span { display: flex; align-items: center; gap: 5px; } .mp11t b { font: 400 14px var(--hd); text-transform: uppercase; color: var(--w); -webkit-text-stroke: 4px var(--k); paint-order: stroke fill; }
 .mp11t i { font: 400 10px var(--hd); font-style: normal; padding: 1px 5px 0; color: var(--k); background: var(--v); border: 2px solid var(--k); border-radius: 7px; }
 .mp11t em { order: -1; max-width: 280px; padding: 6px 11px; white-space: normal; text-align: center; font: 700 13px/1.3 var(--tx); font-style: normal; color: var(--k); background: var(--w); border: var(--bd); border-radius: 13px; box-shadow: 0 3px 0 var(--k); }
-#mp11c { position: absolute; left: 24px; bottom: 132px; width: min(430px, 40vw); display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
+#mp11c { position: absolute; left: 24px; bottom: 262px; width: min(430px, 40vw); display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
 #mp11c .l { font: 700 14px/1.35 var(--tx); color: var(--w); text-shadow: 0 1px 3px #000, 0 0 8px #000; transition: opacity .7s; overflow-wrap: anywhere; } #mp11c .l b { font-weight: 800; } #mp11c .l.sys { color: var(--g6); font-style: italic; } #mp11c .l.out { opacity: 0; }
 #mp11c input { pointer-events: auto; width: 100%; margin-top: 5px; border-color: var(--v); box-shadow: 0 0 0 3px rgba(66,224,95,.25); }
 #mp11n { position: fixed; right: 22px; top: 132px; z-index: 74; width: 330px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
@@ -7111,10 +7122,13 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 // ---------------------------------------------------------------- V2 : argent, achats (sauvegardés dans le navigateur)
+/* V11 · multijoueur, monde partagé : en session, tout le monde joue dans le monde de l'hôte (objets posés, plantes, objets au sol,
+   planques). Le tien est mis de côté dans MPW11.own : c'est lui qui part dans ta sauvegarde, jamais celui de l'hôte. Voir MP11. */
+const MPW11 = { own: null, host: '', synced: '', uidF: null, ver: new Map(), known: new Map(), buf: [], pend: null, applying: 0, scanT: 0, wantT: 0, entry: false };
 const SAVE_KEY = 'bulldog_v11_eco', START_MONEY = 0;
 const ECO = { money: START_MONEY, owned: { cave: true } };
 try { const sv = JSON.parse(localStorage.getItem(SAVE_KEY)); if (sv && typeof sv.money === 'number') { ECO.money = sv.money; ECO.owned = sv.owned || {}; } } catch (e) { }
-function saveEco() { if (NOSAVE.on) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(ECO)); } catch (e) { } }
+function saveEco() { if (NOSAVE.on) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(MPW11.own ? Object.assign({}, ECO, { owned: MPW11.own.owned }) : ECO)); } catch (e) { } }
 const fmtEur = (v) => Math.round(v).toLocaleString('fr-FR').replace(/[\u202f\u00a0\s]/g, '\u00a0') + '\u00a0€';
 function refreshMoney() { cash9(); const t = fmtEur(ECO.money); if ($('moneyv').textContent !== t) $('moneyv').textContent = t; }
 
@@ -12653,13 +12667,13 @@ function updateGrow(dt) {
     while (rem > 0) {
       const stepMin = Math.min(rem, 60), dtH = stepMin / 60; rem -= stepMin;
       climateStep(dtH);
-      for (const rt of ITEMS3.values()) {
+      if (!MPW11.own) for (const rt of ITEMS3.values()) {
         if (rt.rec.plant) plantStep(rt, dtH);
         else if (rt.rec.pot) rt.rec.pot.water = Math.max(0, rt.rec.pot.water - 0.0012 * dtH);
         if (rt.rec.slots) dryStep(rt, dtH);
         if (PROD[rt.rec.id] && PROD[rt.rec.id].mach) machineStep(rt, dtH);
       }
-      for (const j of allJars()) jarTick(j.it, dtH);
+      for (const j of allJars()) if (!MPW11.own || !(j.loose || j.in9)) jarTick(j.it, dtH);
       if (GROW.held && GROW.held.lot && GROW.held.lot.d < 1) { const l = GROW.held.lot; l.heldH = (l.heldH || 0) + dtH * 0.1; if (l.heldH > 30) l.q = Math.max(0.05, l.q - 0.002 * dtH); }
     }
   }
@@ -13096,8 +13110,8 @@ try {
   if (sv4 && sv4.v === 4) GROW = Object.assign(freshGrow(), sv4);
 } catch (e) { console.warn('sauvegarde', e); }
 let growSaveT = 0;
-function saveGrow() { if (NOSAVE.on) return; const q7 = carried7(), G7 = q7 ? Object.assign({}, GROW, { placed: GROW.placed.concat(q7.p), loose: GROW.loose.concat(q7.l) }) : GROW; try { localStorage.setItem(V4_SAVE, JSON.stringify(G7, (k, v) => (k === '_m' ? undefined : v))); } catch (e) { } }
-const newUid = () => GROW.uid++;
+function saveGrow() { if (NOSAVE.on) return; const q7 = MPW11.own ? null : carried7(), G7 = MPW11.own ? Object.assign({}, GROW, { placed: MPW11.own.placed, loose: MPW11.own.loose }) : q7 ? Object.assign({}, GROW, { placed: GROW.placed.concat(q7.p), loose: GROW.loose.concat(q7.l) }) : GROW; try { localStorage.setItem(V4_SAVE, JSON.stringify(G7, (k, v) => (k === '_m' ? undefined : v))); } catch (e) { } }
+const newUid = () => (MPW11.uidF ? MPW11.uidF() : GROW.uid++);
 
 // =====================================================================
 //  V4 · BOUTIQUE : achats (utilisables → sur soi, constructibles → entrepôt du mode création)
@@ -24575,9 +24589,10 @@ function updateV5Lights() { const n = ambCur === 'nuit' ? 1 : ambCur === 'soir' 
    (demandes d'amis, invitations), sessions rooms/{rid} (5 places) et signalisation rooms/{rid}/sig.
    En jeu, les joueurs d'une session se parlent en direct, pair à pair (WebRTC) : canal « u » sans renvoi pour les corps
    (30 états par seconde, horodatés, interpolés avec leurs vitesses), canal « r » fiable pour le reste (heure, météo, chat,
-   cash, check). Deux joueurs qui ne se joignent pas en direct passent par un troisième. Pas de serveur de jeu : chacun
-   simule sa ville, ses plantes et ses passants ; la rue est commune, les planques sont à chacun (on ne se voit pas dedans).
-   Pas d'actes en ligne : la partie démarre « après » (STORY.ch = 'libre'), avec les affaires, rencontres et clans. */
+   cash, check, monde). Deux joueurs qui ne se joignent pas en direct passent par un troisième. Pas de serveur de jeu :
+   le plus ancien en jeu est l'hôte ; tout le monde joue dans SON monde (planques, objets posés, plantes, objets au sol) :
+   on se voit partout, dedans comme dehors, et ce que l'un pose, arrose ou ramasse, les autres le voient (voir MPW11 plus bas).
+   Ton cash, tes poches, tes sacs et ton niveau restent à toi. Pas d'actes en ligne : STORY.ch = 'libre'. */
 const MP11 = {
   net: null, uid: '', pid: '', mode: null, on: false, ok: false, err: '', prof: null, fr: {}, fp: {}, fpU: {}, inbox: [], seen: {},
   room: '', rd: null, roomU: null, sigU: null, peers: new Map(), bye: new Set(), sigSeen: new Set(), seq: 0, sendT: 0, lastSend: 0,
@@ -24733,7 +24748,7 @@ function mpRoomSnap11(s) {
   if (!live.some(([u]) => u === d.own)) { const nx = live.slice().sort((a, b) => (a[1].j || 0) - (b[1].j || 0))[0]; if (nx && nx[0] === MP11.uid) F.updateDoc(fd11('rooms', MP11.room), { own: MP11.uid }).catch(mpErr11); }
   else if (d.own === MP11.uid) { const up = {}; for (const u of Object.keys(m)) if (!live.some(([v]) => v === u)) up['m.' + u] = F.deleteField(); if (Object.keys(up).length) F.updateDoc(fd11('rooms', MP11.room), up).catch(mpErr11); }
   /* le propriétaire lance la partie : ceux qui attendent au salon suivent */
-  if (!MP11.on && MP11.ui === 'title' && d.go && d.go > MP11.lastGo && d.own !== MP11.uid && me.st === 'lobby' && now - d.go < 90000) { MP11.lastGo = d.go; mpGoMulti11(MP11.room, `${esc11((m[d.own] && m[d.own].n) || 'Ton pote')} lance la session…`); }
+  if (!MP11.on && !started && TIT.on && !MP11.busy && d.go && d.go > MP11.lastGo && d.own !== MP11.uid && me.st === 'lobby' && now - d.go < 90000) { MP11.lastGo = d.go; mpGoMulti11(MP11.room, `${esc11((m[d.own] && m[d.own].n) || 'Ton pote')} lance la session…`); }
   if (MP11.on) mpSyncPeers11(d);
   mpDirty11();
 }
@@ -24754,8 +24769,10 @@ async function mpJoin11(rid, mid) {
   try {
     MP11.leaving = true; await mpJoinRoom11(rid); MP11.leaving = false; mpDropAll11(); mpMsg11('Tu es dans la session.', true);
     if (MP11.on) { mpNote11('Tu as rejoint la session de ta bande.'); return; }
+    if (started) { mpGoMulti11(rid, 'On te ramène dans Paris, avec ta bande…'); return; }
+    for (let k = 0; k < 40 && !(MP11.rd && MP11.room === rid); k++) await new Promise((r) => setTimeout(r, 100));
     const ingame = roomLive11(MP11.rd).some(([u, e]) => u !== MP11.uid && e.st === 'game');
-    if (started || ingame) mpGoMulti11(rid, 'On te ramène dans Paris, avec ta bande…');
+    if (ingame) mpGoMulti11(rid, 'Ta bande est déjà dans Paris : on y va…');
   } catch (e) { MP11.leaving = false; mpMsg11(e && e.code === 'full' ? 'Session pleine (5 sur 5).' : e && e.code === 'gone' ? 'Cette session n’existe plus.' : 'Impossible de rejoindre pour l’instant.'); if (e && e.code !== 'full' && e.code !== 'gone') mpErr11(e); }
 }
 async function mpPlay11() {
@@ -24788,7 +24805,7 @@ async function mpGoSolo11(lobby, force) {
 // ------------------------------------------------------------------ liaisons pair à pair (WebRTC)
 function gather11(pc) { return new Promise((res) => { if (pc.iceGatheringState === 'complete') return res(); const t = setTimeout(res, 2500); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); res(); } }); }); }
 class Peer11 {
-  constructor(uid, pid) { Object.assign(this, { uid, pid, init: MP11.pid < pid, pc: null, u: null, r: null, st: 'new', att: '', t0: 0, tries: 0, next: 0, lastRx: 0, pingT: 0, rs: [], rtt: 0, off: 0, offOk: false, jit: 0, buf: [], av: null, links: [], info: null, info0: null, seqIn: -1, pn: -1, sn: -1, hn: -1, said: false }); }
+  constructor(uid, pid) { Object.assign(this, { uid, pid, born: performance.now(), upT: 0, zz: null, init: MP11.pid < pid, pc: null, u: null, r: null, st: 'new', att: '', t0: 0, tries: 0, next: 0, lastRx: 0, pingT: 0, rs: [], rtt: 0, off: 0, offOk: false, jit: 0, buf: [], av: null, links: [], info: null, info0: null, seqIn: -1, pn: -1, sn: -1, hn: -1, said: false }); }
   name() { return nm11((this.info && this.info.n) || (this.info0 && this.info0.n)) || 'Ton pote'; }
   direct() { return !!(this.u && this.u.readyState === 'open' && this.r && this.r.readyState === 'open'); }
   relay() { if (this.direct()) return null; for (const p of MP11.peers.values()) if (p !== this && p.direct() && p.links.includes(this.uid)) return p; return null; }
@@ -24859,9 +24876,15 @@ function mpSyncPeers11(d) {
 }
 /* l'hôte (heure, météo) : le plus ancien de ceux qui jouent et qu'on joint ; recalculé en continu */
 function mpHostCalc11() {
-  const d = MP11.rd; if (!d || !d.m) { MP11.host = MP11.uid; return; }
-  const g = roomLive11(d).filter(([u, e]) => u === MP11.uid || (e.st === 'game' && MP11.peers.get(u) && MP11.peers.get(u).reach())).sort((a, b) => (a[1].j || 0) - (b[1].j || 0) || (a[0] < b[0] ? -1 : 1));
-  MP11.host = g.length ? g[0][0] : MP11.uid;
+  const d = MP11.rd; if (!MP11.on || !d || !d.m) { MP11.host = MP11.uid; return; }
+  const now = performance.now(), g = roomLive11(d).filter(([u, e]) => u === MP11.uid || (e.st === 'game' && e.pid && !MP11.bye.has(e.pid))).sort((a, b) => (a[1].j || 0) - (b[1].j || 0) || (a[0] < b[0] ? -1 : 1));
+  let h = MP11.uid;
+  for (const [u] of g) {
+    if (u === MP11.uid) break; const p = MP11.peers.get(u); if (!p || p.st === 'gone') continue;
+    if (p.reach()) { p.upT = now; h = u; break; }
+    if (now - (p.upT || p.born) < 25000) { h = u; break; }   /* pas encore joint (ou coupure courte) : on l'attend, son monde reste le monde */
+  }
+  MP11.host = h;
 }
 function mpDrop11(p, why) {
   p.reset(); p.st = 'gone'; if (p.av) { p.av.dispose(); p.av = null; } if (MP11.peers.get(p.uid) === p) MP11.peers.delete(p.uid);
@@ -24888,13 +24911,20 @@ function mpOnData11(p, raw, viaU) {
     case 'cash': { if (!MP11.got[o.id]) { MP11.got[o.id] = 1; const v = Math.max(0, Math.min(100000, Math.round(+o.v || 0))); if (v) { ECO.money += v; refreshMoney(); saveEco(); try { sfx('cash'); } catch (e) { } floatMsg(`+ ${fmtEur(v)} · de la part de <span class="g">${esc11(p.name())}</span>`); if (p.av) p.av.once('give', 1300, 'cash'); } } p.sendR({ k: 'cashok', id: o.id }); break; }
     case 'cashok': delete MP11.give[o.id]; break;
     case 'tm': mpTime11(p, o); break;
-    case 'bye': MP11.bye.add(p.pid); mpDrop11(p, `${esc11(p.name())} a quitté la session`); break;
+    case 'bye': MP11.bye.add(p.pid); mpDrop11(p, `${esc11(p.name())} a quitté la session`); mpHostCalc11(); break;
+    case 'zz': mpBigIn11(p, o, viaU); break;
+    case 'wq': mpwSnap11(p); break;
+    case 'ws': mpwSnapIn11(p, o); break;
+    case 'wn': MPW11.wantT = performance.now() - 6000; break;
+    case 'wu': mpwRecv11(o); break;
+    case 'ow': if (o.h === MP11.host && MPW11.synced === MP11.host && typeof o.id === 'string' && PROP_BY_ID[o.id] && !ECO.owned[o.id]) { ECO.owned[o.id] = true; applyOwnership(); saveEco(); floatMsg(`<span class="g">${esc11(p.name())}</span> a pris une nouvelle planque : ${esc11(PROP_BY_ID[o.id].name || '')}`); } break;
+    case 'dr': mpwDoor11(o); break;
   }
 }
 function mpState11(p, a) {
   if (a.length < 18) return; const seq = a[1] | 0, now = performance.now();
   const t = p.offOk ? a[2] - p.off : now - 40, n = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
-  const s = { t, x: n(a[3]), y: n(a[4]), z: n(a[5]), vx: n(a[6]), vy: n(a[7]), vz: n(a[8]), yaw: n(a[9]), pitch: n(a[10]), f: a[11] | 0, i: typeof a[12] === 'string' ? a[12] : 'x', h: typeof a[13] === 'string' ? a[13] : '' };
+  const s = { t, x: n(a[3]), y: n(a[4]), z: n(a[5]), vx: n(a[6]), vy: n(a[7]), vz: n(a[8]), yaw: n(a[9]), pitch: n(a[10]), f: a[11] | 0, i: typeof a[12] === 'string' ? a[12] : 'x', h: typeof a[13] === 'string' ? a[13] : '', w: a[18] | 0, g: Array.isArray(a[19]) && a[19].length >= 7 && typeof a[19][0] === 'string' ? a[19] : 0 };
   const B = p.buf; let k = B.length; while (k > 0 && B[k - 1].t > t) k--; B.splice(k, 0, s); while (B.length > 3 && B[1].t < now - 1500) B.shift(); if (B.length > 60) B.splice(0, B.length - 60);
   if (seq > p.seqIn) {
     if (seq === p.seqIn + 1 && p.lastTs && Math.hypot(s.vx, s.vz) > 0.05) { const iv = clamp(a[2] - p.lastTs, 4, 250); p.iv = p.iv ? p.iv * 0.9 + iv * 0.1 : iv; }
@@ -24908,16 +24938,19 @@ function mpState11(p, a) {
 
 // ------------------------------------------------------------------ ton état, 30 fois par seconde
 const r3 = (v) => Math.round(v * 1000) / 1000, r2 = (v) => Math.round(v * 100) / 100;
-function mpInst11() { if (SET7.on || POKER.on || BOAT.on || FOREST.on || CHESTUI.on) return 'x'; return insideP && insideP.id ? 'p:' + insideP.id : ''; }
-function mpHeld11() { if (GUN7.on || PHONE.on) return ''; const it = selItem(); if (!it) return ''; return it.k === 'can' ? 'can' : it.k === 'cash' ? 'cash' : ''; }
+function mpInst11() { if (SET7.on || POKER.on || BOAT.on || FOREST.on) return 'x'; return insideP && insideP.id ? 'p:' + insideP.id : ''; }
+function mpHeld11() { if (GUN7.on || PHONE.on || BUILD.on) return ''; const it = selItem(); if (!it) return ''; return it.k === 'can' ? 'can' : it.k === 'cash' ? 'cash' : it.k === 'bag' ? 'bag' : ''; }
+/* ce que tu fais de tes mains : 1 verser (arroser, terreau, engrais), 2 couper / travail accroupi, 3 à l'établi (manucure, pochons, de près) */
+function mpWork11() { try { if (VM.phase === 'pour') return 1; if (VM.phase === 'cut' || VM.phase === 'snip' || aimHold) return 2; if (TRIM.on || PACK8.on || UI9.m || WORK7.on || VM.phase === 'fill') return 3; } catch (e) { } return 0; }
+function mpGhost11() { const g = BUILD.ghost; if (!BUILD.on || !g || !g.visible || !BUILD.ghostId) return 0; const P = BUILD.pose; return [BUILD.ghostId, r3(g.position.x), r3(g.position.y), r3(g.position.z), r3(g.rotation.y), BUILD.valid ? 1 : 0, P && P.hang !== undefined ? r3(P.hang) : -1]; }
 function mpSendState11(dt, idle) {
   const now = performance.now(); let any = false; for (const p of MP11.peers.values()) if (p.reach()) { any = true; break; } if (!any) return;
-  const v = PL.vel, moving = Math.hypot(v.x, v.y, v.z) > 0.03 || MP11.lastYaw !== PL.yaw || MP11.lastPitch !== PL.pitch;
+  const v = PL.vel, moving = Math.hypot(v.x, v.y, v.z) > 0.03 || MP11.lastYaw !== PL.yaw || MP11.lastPitch !== PL.pitch || BUILD.on;
   if (!moving && now - MP11.lastSend < 200) return; if (moving && now - MP11.lastSend < 14) return;
   MP11.lastSend = now; MP11.lastYaw = PL.yaw; MP11.lastPitch = PL.pitch;
   const big = (GROW.worn || []).some((b) => !SAC9[b.t].sm);
-  const f = (PL.crouch ? 1 : 0) | (PL.onGround ? 2 : 0) | (KEYS.ShiftLeft || KEYS.ShiftRight ? 4 : 0) | (GUN7.on ? 8 : 0) | (PHONE.on ? 16 : 0) | (FIGHT.on ? 32 : 0) | (GUN7.on && GUN7.z > 0.3 ? 64 : 0) | (big ? 128 : 0);
-  const s = JSON.stringify(['s', ++MP11.seq, Math.round(now), r3(PL.pos.x), r3(PL.pos.y), r3(PL.pos.z), r2(v.x), r2(v.y), r2(v.z), r3(PL.yaw), r3(PL.pitch), f, mpInst11(), mpHeld11(), MP11.pn, GUN7.n | 0, MP11.hn, STORY.lvl | 0]);
+  const f = (PL.crouch ? 1 : 0) | (PL.onGround ? 2 : 0) | (KEYS.ShiftLeft || KEYS.ShiftRight ? 4 : 0) | (GUN7.on ? 8 : 0) | (PHONE.on ? 16 : 0) | (FIGHT.on ? 32 : 0) | (GUN7.on && GUN7.z > 0.3 ? 64 : 0) | (big ? 128 : 0) | (BUILD.on ? 256 : 0);
+  const s = JSON.stringify(['s', ++MP11.seq, Math.round(now), r3(PL.pos.x), r3(PL.pos.y), r3(PL.pos.z), r2(v.x), r2(v.y), r2(v.z), r3(PL.yaw), r3(PL.pitch), f, mpInst11(), mpHeld11(), MP11.pn, GUN7.n | 0, MP11.hn, STORY.lvl | 0, mpWork11(), mpGhost11()]);
   for (const p of MP11.peers.values()) if (p.reach()) p.sendU(s);
 }
 
@@ -24925,7 +24958,7 @@ function mpSendState11(dt, idle) {
 const _v11 = new THREE.Vector3();
 const herm11 = (p0, v0, p1, v1, s, T) => { const s2 = s * s, s3 = s2 * s; return (2 * s3 - 3 * s2 + 1) * p0 + (s3 - 2 * s2 + s) * T * v0 + (-2 * s3 + 3 * s2) * p1 + (s3 - s2) * T * v1; };
 class Av11 {
-  constructor(p) { Object.assign(this, { p, id: 'mp_' + p.uid, pos: V4V(), body: 0, bt: 0, hidden: true, has: false, look: -1, ch: null, g: null, cur: '', os: 0, prR: '', prL: '', tag: null, say: '', sayT: 0, S: null, tx: 0, ty: 0, tz: 0, ex: 0, ey: 0, ez: 0, lk: V4V(), crouch: false }); this.setLook((p.info && p.info.look) ?? (p.info0 && p.info0.look) ?? 0); }
+  constructor(p) { Object.assign(this, { p, id: 'mp_' + p.uid, pos: V4V(), body: 0, bt: 0, hidden: true, has: false, look: -1, ch: null, g: null, cur: '', os: 0, prR: '', prL: '', tag: null, say: '', sayT: 0, S: null, gh: null, tx: 0, ty: 0, tz: 0, ex: 0, ey: 0, ez: 0, lk: V4V(), crouch: false }); this.setLook((p.info && p.info.look) ?? (p.info0 && p.info0.look) ?? 0); }
   get name() { return this.p.name(); }
   setLook(i) {
     i = lookOk11(i); if (i === this.look && this.ch) return; const old = this.ch; this.look = i; const [pr, o] = lookOf(i);
@@ -24936,7 +24969,21 @@ class Av11 {
   }
   once(anim, ms, prop) { if (!this.ch) return; try { this.ch.play(anim, { loop: !['punch', 'hit'].includes(anim), fade: 0.07 }); } catch (e) { } this.os = performance.now() + ms; this.cur = ''; if (prop) { try { this.ch.attach(prop, 'R'); } catch (e) { } this.prR = '*'; } }
   ui() { this.uiT = performance.now(); const p = this.p, L = (p.info && p.info.lvl) || (p.info0 && p.info0.lvl) || 1; return { title: p.name(), sub: `Ta bande · niveau ${L} · ${p.direct() ? Math.round(p.rtt || 0) + ' ms' : 'relais'}`, acts: [act('E', 'Check', () => mpCheck11(p)), act('F', 'Lui filer 100 €', () => mpGive11(p, 100), { dim: ECO.money < 100 })] }; }
-  dispose() { if (this.tag) { this.tag.remove(); this.tag = null; } if (this.ch) { try { this.ch.dispose(); } catch (e) { } this.ch = null; } this.g = null; }
+  dispose() { this.ghostDrop(); if (this.tag) { this.tag.remove(); this.tag = null; } if (this.ch) { try { this.ch.dispose(); } catch (e) { } this.ch = null; } this.g = null; }
+  /* l'hologramme de ce qu'il est en train de poser (mode création) : vert si ça passe, rouge sinon */
+  ghostDrop() { const G = this.gh; if (!G) return; this.gh = null; scene.remove(G.g); G.mat.dispose(); G.ln.dispose(); G.ft.dispose(); }
+  ghost(A) {
+    if (!A || !PROD[A[0]] || PROD[A[0]].place === 'duct') { if (this.gh) this.gh.g.visible = false; return; }
+    if (!this.gh || this.gh.id !== A[0]) {
+      this.ghostDrop(); let g = null; try { g = makeGhost(A[0]); } catch (e) { console.warn('[multi] hologramme', e); } if (!g) return;
+      const mat = HOLO_MAT.clone(); mat.uniforms = { uCol: { value: new THREE.Color(0x3dff8a) }, uTime: SHARED.uTime, uA: { value: 0.9 } }; const ln = HOLO_LINE.clone(), ft = HOLO_FOOT.clone();
+      g.traverse((o) => { if (o.isLine) o.material = ln; else if (o.isMesh || o.isInstancedMesh) o.material = o.material === HOLO_FOOT ? ft : mat; }); g.userData.noFz9 = 1; this.gh = { id: A[0], g, mat, ln, ft, ok: -1 };
+    }
+    const G = this.gh, g = G.g, ud = g.userData; g.position.set(A[1], A[2], A[3]); g.rotation.set(0, A[4], 0);
+    if (ud.setHang && A[6] >= 0) { ud.setHang(A[6]); if (ud._bx) { const bh = kindBox(G.id).bodyH; ud._bx.position.y = -A[6] - bh / 2; ud._fp.position.y = -A[6] - bh - 0.005; } } else if (ud._fp && !ud.setHang) ud._fp.position.y = 0.006;
+    if (G.ok !== A[5]) { G.ok = A[5]; const c = A[5] ? 0x3dff8a : 0xff3b3b; G.mat.uniforms.uCol.value.setHex(c); G.ln.color.setHex(c); G.ft.color.setHex(c); }
+    g.visible = true; g.updateMatrixWorld(true);
+  }
   sample(rt) {
     const B = this.p.buf; let a = null, b = null;
     for (let i = 0; i < B.length; i++) { if (B[i].t <= rt) a = B[i]; else { b = B[i]; break; } }
@@ -24944,7 +24991,7 @@ class Av11 {
     if (a && b) {
       const T = (b.t - a.t) / 1000, s = clamp((rt - a.t) / Math.max(1, b.t - a.t), 0, 1), jump = Math.hypot(b.x - a.x, b.z - a.z) > 6;
       if (T > 0.35 || jump) { const q = s < 0.5 ? a : b; Object.assign(S, q); }
-      else { S.x = herm11(a.x, a.vx, b.x, b.vx, s, T); S.y = herm11(a.y, a.vy, b.y, b.vy, s, T); S.z = herm11(a.z, a.vz, b.z, b.vz, s, T); S.vx = lerp(a.vx, b.vx, s); S.vy = lerp(a.vy, b.vy, s); S.vz = lerp(a.vz, b.vz, s); S.yaw = a.yaw + angDiff(a.yaw, b.yaw) * s; S.pitch = lerp(a.pitch, b.pitch, s); const q = s < 0.5 ? a : b; S.f = q.f; S.i = q.i; S.h = q.h; }
+      else { S.x = herm11(a.x, a.vx, b.x, b.vx, s, T); S.y = herm11(a.y, a.vy, b.y, b.vy, s, T); S.z = herm11(a.z, a.vz, b.z, b.vz, s, T); S.vx = lerp(a.vx, b.vx, s); S.vy = lerp(a.vy, b.vy, s); S.vz = lerp(a.vz, b.vz, s); S.yaw = a.yaw + angDiff(a.yaw, b.yaw) * s; S.pitch = lerp(a.pitch, b.pitch, s); const q = s < 0.5 ? a : b; S.f = q.f; S.i = q.i; S.h = q.h; S.w = q.w; S.g = b.g; }
     } else if (a) {
       const e = Math.min(rt - a.t, 220) / 1000; Object.assign(S, a); S.x = a.x + a.vx * e; S.z = a.z + a.vz * e; if (!(a.f & 2)) S.y = a.y + a.vy * e - 9.75 * e * e; if (rt - a.t > 220) { S.vx = S.vz = 0; }
     } else if (b) Object.assign(S, b); else return null;
@@ -24954,7 +25001,7 @@ class Av11 {
     const p = this.p, now = performance.now(); if (!this.ch) return;
     if (!p.buf.length || now - p.lastRx > 7000 || !p.reach()) { this.show(false); return; }
     const delay = clamp((p.rtt || 80) * 0.5 + Math.max(18, (p.iv || 33) * 1.25) + p.jit * 2.5 + (p.direct() ? 0 : 30), 30, 260), S = this.sample(now - delay); if (!S) { this.show(false); return; }
-    const vis = S.i === '' && mpInst11() === ''; this.show(vis);
+    const mi = mpInst11(), vis = S.i !== 'x' && mi !== 'x' && S.i === mi; this.show(vis);   /* même rue ou même planque : on se voit */
     /* lissage : la cible interpolée peut sauter quand un état arrive après une extrapolation ; on rattrape en douceur */
     const k = Math.exp(-dt * 10); this.ex *= k; this.ey *= k; this.ez *= k;
     if (this.has) { const jl = Math.hypot(S.x - this.tx, S.y - this.ty, S.z - this.tz), lim = Math.hypot(S.vx, S.vy, S.vz) * dt * 1.6 + 0.035; if (jl > 5) this.ex = this.ey = this.ez = 0; else if (jl > lim) { this.ex = this.pos.x + S.vx * dt - S.x; this.ey = this.pos.y + S.vy * dt - S.y; this.ez = this.pos.z + S.vz * dt - S.z; } }
@@ -24968,7 +25015,10 @@ class Av11 {
     this.body += clamp(angDiff(this.body, this.bt), -dt * 9, dt * 9);
     this.crouch = !!(F & 1);
     let want = 'idle';
-    if (F & 32 && hs < 0.4) want = 'idle_fight'; else if (F & 64 && hs < 0.6) want = 'aim'; else if (F & 16 && hs < 0.4) want = 'phone'; else if (F & 1 && hs < 0.3) want = 'kneel_work'; else if (hs >= 0.25) want = hs < 2.6 || F & 1 ? 'walk' : 'run';
+    const W = S.w | 0;
+    if (F & 32 && hs < 0.4) want = 'idle_fight'; else if (F & 64 && hs < 0.6) want = 'aim'; else if (F & 16 && hs < 0.4) want = 'phone';
+    else if (W === 1 && hs < 0.4) want = 'water'; else if (W === 2 && hs < 0.4) want = 'kneel_work'; else if (W === 3 && hs < 0.4) want = 'lean_counter';
+    else if (F & 256 && hs < 0.4) want = 'point'; else if (F & 1 && hs < 0.3) want = 'kneel_work'; else if (hs >= 0.25) want = hs < 2.6 || F & 1 ? 'walk' : 'run';
     if (now > this.os) { if (want !== this.cur) { this.cur = want; try { this.ch.play(want, { loop: true, fade: 0.22 }); } catch (e) { } } this.ch.setMoveSpeed(want === 'walk' || want === 'run' ? spd : 0); }
     const pr = F & 8 ? 'gun' : F & 16 ? 'phone' : S.h || '', pl = '';
     if (now > this.os && pr !== this.prR) { this.prR = pr; try { if (pr) this.ch.attach(pr, 'R'); else this.ch.detach('R'); } catch (e) { } }
@@ -24977,9 +25027,160 @@ class Av11 {
     const g = this.g; g.position.copy(this.pos); g.rotation.y = this.body;
     const far = Math.hypot(this.pos.x - camera.position.x, this.pos.z - camera.position.z) > 90; g.visible = !far;
     if (!far) { try { this.ch.lookAt(this.lk); } catch (e) { } this.ch.update(dt); }
+    this.ghost(far ? 0 : S.g);
   }
-  show(v) { this.hidden = !v; if (this.g && !v) this.g.visible = false; }
+  show(v) { this.hidden = !v; if (this.g && !v) this.g.visible = false; if (!v && this.gh) this.gh.g.visible = false; }
 }
+
+// ------------------------------------------------------------------ monde partagé : tout le monde joue dans le monde de l'hôte
+/* L'hôte (mpHostCalc11) a le monde : GROW.placed (objets posés, plantes dans leurs pots), GROW.loose (objets au sol, sur les
+   étagères, l'établi), ECO.owned (planques). En arrivant on reçoit une copie complète (« ws »), puis chacun envoie ce qu'il
+   change (« wu », au plus 5 fois par seconde, seulement les objets qui ont bougé). Chaque objet porte une version : la plus
+   haute gagne partout (à égalité, le plus grand identifiant de joueur), donc tout le monde finit avec le même monde. Seul l'hôte
+   fait pousser les plantes ; les autres reçoivent ses plantes. Ton monde à toi attend dans MPW11.own (c'est lui qu'on
+   sauvegarde) et revient si tu deviens l'hôte (l'hôte est parti, tu as quitté la session). */
+const MPW_CH = 15000;
+const mpwS11 = (o) => JSON.stringify(o, (k, v) => (k === '_m' ? undefined : v));
+const MPW_LIVE = { pot: 1, hang: 1, on: 1, door: 1, set: 1, cyc: 1, auto: 1, tank: 1, nut: 1, box: 1, plant: 2, slots: 2, jar: 2 };
+/* ce qui oblige à reconstruire l'objet (forme, place, nature) ; le reste (eau, plante qui pousse, lampe, porte…) se met à jour sur place */
+function mpwSig11(r) { const o = {}; for (const k of Object.keys(r).sort()) { const L = MPW_LIVE[k]; if (k === '_m' || L === 1) continue; o[k] = L === 2 ? (r[k] ? 1 : 0) : r[k]; } return mpwS11(o); }
+const mpwOn11 = () => MP11.on && MPW11.synced === MP11.host;
+const mpwFree11 = () => !BUILD.carry && !TRIM.on && !PACK8.on && !UI9.m && !POKER.on && !SET7.on && !CINE.on && !SLEEP.on && !MP11.syncBusy;
+function mpwBump11(key) { const c = MPW11.ver.get(key), v = (c ? c[0] : 0) + 1; MPW11.ver.set(key, [v, MP11.pid]); return v; }
+function mpBig11(p, s) { if (s.length <= MPW_CH) return p.sendR(s); const id = rid11(6), n = Math.ceil(s.length / MPW_CH); for (let i = 0; i < n; i++) if (!p.sendR({ k: 'zz', id, i, n, d: s.slice(i * MPW_CH, (i + 1) * MPW_CH) })) return false; return true; }
+function mpBigIn11(p, o, viaU) {
+  if (typeof o.id !== 'string' || typeof o.d !== 'string' || !(o.n > 0 && o.n < 5000) || !(o.i >= 0 && o.i < o.n)) return;
+  const Z = p.zz || (p.zz = new Map()), now = performance.now(); let e = Z.get(o.id);
+  if (!e) { for (const [k, v] of Z) if (now - v.t > 60000) Z.delete(k); e = { n: o.n, got: 0, a: new Array(o.n), t: now }; Z.set(o.id, e); }
+  if (e.a[o.i] === undefined) { e.a[o.i] = o.d; e.got++; } if (e.got < e.n) return; Z.delete(o.id); mpOnData11(p, e.a.join(''), viaU);
+}
+const mpwAll11 = (o) => { const s = typeof o === 'string' ? o : JSON.stringify(o); for (const p of MP11.peers.values()) if (p.reach()) mpBig11(p, s); };
+/* ce que TU as changé depuis la dernière fois (posé, déplacé, arrosé, ramassé…) part chez les autres */
+/* ce qui bouge tout seul (eau qui sèche, plante qui pousse, lampe qui se règle) part au plus toutes les 1,5 s ;
+   un geste (poser, déplacer, allumer, semer, récolter, verser dans CE pot) part tout de suite */
+const MPW_DRIFT = { pot: 1, plant: 2, hang: 1, tank: 1, nut: 1, slots: 2, jar: 2 };
+function mpwTsig11(t, o) { if (t === 'l') return mpwS11([o.x, o.y, o.z, o.rot, o.parent, o.prop, o.slot, o.it && o.it.k]); const q = {}; for (const k of Object.keys(o).sort()) { const L = MPW_DRIFT[k]; if (k === '_m' || L === 1) continue; q[k] = L === 2 ? (o[k] ? 1 : 0) : o[k]; } return mpwS11(q); }
+function mpwFlush11() {
+  const out = [], seen = new Set(), K = MPW11.known, now = performance.now(), hot = POUR.potRt ? POUR.potRt.rec : null;
+  const chk = (t, o) => { const key = t + o.uid; seen.add(key); const s = mpwS11(o), k0 = K.get(key); if (k0 && k0[0] === s) return; const ts = mpwTsig11(t, o); if (k0 && o !== hot && k0[2] === ts && now - (k0[3] || 0) < 1500) return; K.set(key, [s, o.uid, ts, now]); out.push(`["${t}",${JSON.stringify(o.uid)},${mpwBump11(key)},${s}]`); };
+  for (const r of GROW.placed) chk('p', r);
+  for (const L of GROW.loose) chk('l', L);
+  for (const [key, k0] of [...K]) if (!seen.has(key)) { K.delete(key); out.push(`["${key[0]}",${JSON.stringify(k0[1])},${mpwBump11(key)},null]`); }
+  if (out.length) mpwAll11(`{"k":"wu","h":${JSON.stringify(MP11.host)},"w":${JSON.stringify(MP11.pid)},"o":[${out.join(',')}]}`);
+}
+function mpwPrime11() { const K = MPW11.known; K.clear(); for (const r of GROW.placed) K.set('p' + r.uid, [mpwS11(r), r.uid, mpwTsig11('p', r), 0]); for (const L of GROW.loose) K.set('l' + L.uid, [mpwS11(L), L.uid, mpwTsig11('l', L), 0]); }
+function mpwRecv11(o) {
+  if (!MP11.on || typeof o.h !== 'string' || !Array.isArray(o.o)) return;
+  if (o.h !== MP11.host) return;
+  if (MPW11.synced !== MP11.host) { if (MPW11.buf.length < 400) MPW11.buf.push(o); return; }
+  const w = String(o.w || ''); MPW11.applying++;
+  try { for (const e of o.o) mpwOne11(e, w); } finally { MPW11.applying--; }
+}
+function mpwOne11(e, w) {
+  if (!Array.isArray(e) || (e[0] !== 'p' && e[0] !== 'l')) return; const t = e[0], uid = e[1], v = +e[2] || 0, d = e[3], key = t + uid;
+  const c = MPW11.ver.get(key) || [0, '']; if (!(v > c[0] || (v === c[0] && w > c[1]))) return;
+  MPW11.ver.set(key, [v, w]); let kept = null;
+  try {
+    if (t === 'p') { if (d && typeof d === 'object' && d.uid === uid && d.id && PROD[d.id]) kept = mpwPut11(d); else if (!d) mpwDel11(uid); }
+    else if (d && typeof d === 'object' && d.uid === uid && d.it) kept = mpwPutL11(d); else if (!d) mpwDelL11(uid);
+  } catch (er) { console.warn('[multi] monde', er); }
+  if (kept) MPW11.known.set(key, [mpwS11(kept), uid, mpwTsig11(t, kept), 0]); else if (!d) MPW11.known.delete(key);
+}
+function mpwPut11(d) {
+  const uid = d.uid; if (BUILD.carry && BUILD.carry.rec && BUILD.carry.rec.uid === uid) return null;
+  const rt = ITEMS3.get(uid), i = GROW.placed.findIndex((r) => r.uid === uid);
+  if (rt && i >= 0 && GROW.placed[i] === rt.rec && mpwSig11(rt.rec) === mpwSig11(d)) {
+    const r = rt.rec, ud = rt.ud, h0 = r.hang, d0 = r.door; for (const k of Object.keys(r)) if (!(k in d) && k !== '_m') delete r[k]; Object.assign(r, d);
+    if (ud.setHang && r.hang !== undefined && r.hang !== h0) { ud.setHang(r.hang); rt.floorY = undefined; addItemCols(rt); }
+    if (ud.setDoor && r.door !== d0) { ud.setDoor(r.door || 0); if (rt.doorCol) rt.doorCol.off = (r.door || 0) > 0.5; }
+    if (r.slots) refreshDryVisuals(rt); if (r.jar && ud.setFill) ud.setFill(r.jar.g / 110); if (ud.rack9) ud.rack9(r.box || []);
+    rt.vw = rt.vf = -1; if (rt.plant && rt.plant.group && rt.plant.group.visible) plantVisual(rt);
+    return r;
+  }
+  if (rt) { if (POUR.potRt === rt) stopUse(); despawnItem(uid); }
+  if (i >= 0) GROW.placed[i] = d; else GROW.placed.push(d);
+  const n = spawnItem(d, !rt); if (n) { if (d.slots) refreshDryVisuals(n); if (isFan(d.id) && d.filter) attachVisuals(n); if (PROD[d.id].mach) rebuildTubes(n); }
+  return d;
+}
+function mpwDel11(uid) { const rt = ITEMS3.get(uid); if (rt) { if (POUR.potRt === rt) stopUse(); despawnItem(uid); } const i = GROW.placed.findIndex((r) => r.uid === uid); if (i >= 0) GROW.placed.splice(i, 1); }
+function mpwPutL11(d) { const i = GROW.loose.findIndex((x) => x.uid === d.uid); despawnLoose(d.uid); if (i >= 0) GROW.loose[i] = d; else GROW.loose.push(d); spawnLoose(d); BOX9.dirty = true; handsUIdirty = true; return d; }
+function mpwDelL11(uid) { despawnLoose(uid); const i = GROW.loose.findIndex((x) => x.uid === uid); if (i >= 0) GROW.loose.splice(i, 1); BOX9.dirty = true; handsUIdirty = true; }
+/* l'hôte envoie son monde complet à celui qui arrive */
+function mpwSnap11(p) {
+  if (MP11.host !== MP11.uid || MPW11.synced !== MP11.uid) { p.sendR({ k: 'wn', h: MP11.host }); return; }
+  mpwFlush11();
+  const V = (t, L) => L.map((o) => { const c = MPW11.ver.get(t + o.uid); return [o.uid, c ? c[0] : 0, c ? c[1] : '']; });
+  mpBig11(p, `{"k":"ws","h":${JSON.stringify(MP11.uid)},"P":${mpwS11(GROW.placed)},"L":${mpwS11(GROW.loose)},"VP":${JSON.stringify(V('p', GROW.placed))},"VL":${JSON.stringify(V('l', GROW.loose))},"ow":${JSON.stringify(ECO.owned)}}`);
+}
+function mpwSnapIn11(p, o) {
+  if (!MP11.on || o.h !== MP11.host || p.uid !== MP11.host || MPW11.synced === MP11.host || !Array.isArray(o.P) || !Array.isArray(o.L)) return;
+  MPW11.pend = { p, o }; mpwTryAdopt11();
+}
+function mpwClear11() { if (BUILD.on) setBuild(false); try { stopUse(); } catch (e) { } for (const uid of [...ITEMS3.keys()]) despawnItem(uid); for (const uid of [...LOOSE.keys()]) despawnLoose(uid); AIM = null; }
+function mpwSpawnAll11() {
+  const order = GROW.placed.filter((r) => PROD[r.id]).sort((a, b) => (a.parent ? 1 : 0) - (b.parent ? 1 : 0));
+  for (const r of order) { try { spawnItem(r, false); } catch (e) { console.warn('[multi] objet', r.id, e); } }
+  for (const rt of ITEMS3.values()) { try { if (rt.rec.slots) refreshDryVisuals(rt); if (isFan(rt.rec.id) && rt.rec.filter) attachVisuals(rt); if (PROD[rt.rec.id].mach) rebuildTubes(rt); } catch (e) { console.warn('[multi] objet', e); } }
+  for (const L of GROW.loose) { try { spawnLoose(L); } catch (e) { console.warn('[multi] objet au sol', e); } }
+  applyOwnership(); try { climateStep(0.5); updateLamps(); } catch (e) { } updateInside(1); BOX9.dirty = true; handsUIdirty = true; renderer.shadowMap.needsUpdate = true;
+}
+function mpwUidF11() {
+  let h = 0; for (const c of MP11.pid) h = (h * 31 + c.charCodeAt(0)) | 0; const base = 1e9 + (Math.abs(h) % 10000) * 1e5; let n = 0;
+  return () => { let u; do { u = base + (n++ % 100000); } while (ITEMS3.has(u) || LOOSE.has(u) || GROW.placed.some((r) => r.uid === u) || GROW.loose.some((L) => L.uid === u)); return u; };
+}
+/* tu passes dans le monde de l'hôte : le tien est rangé (et reste celui qu'on sauvegarde) */
+function mpwTryAdopt11() {
+  const P = MPW11.pend; if (!P || !mpwFree11()) return; MPW11.pend = null; const { p, o } = P;
+  if (!MP11.on || o.h !== MP11.host || MPW11.synced === MP11.host) return;
+  MPW11.applying++;
+  try {
+    mpwClear11();
+    if (!MPW11.own) MPW11.own = { placed: GROW.placed, loose: GROW.loose, owned: ECO.owned };
+    GROW.placed = o.P.filter((r) => r && r.id && PROD[r.id] && r.uid !== undefined); GROW.loose = o.L.filter((L) => L && L.it && L.uid !== undefined);
+    ECO.owned = Object.assign({ cave: true }, o.ow && typeof o.ow === 'object' ? o.ow : {}); MPW11.uidF = mpwUidF11();
+    mpwSpawnAll11();
+    MPW11.ver.clear(); for (const [t, L] of [['p', o.VP], ['l', o.VL]]) if (Array.isArray(L)) for (const e of L) if (Array.isArray(e)) MPW11.ver.set(t + e[0], [+e[1] || 0, String(e[2] || '')]);
+    mpwPrime11();
+  } catch (e) { console.warn('[multi] monde de l’hôte', e); }
+  MPW11.applying--;
+  MPW11.synced = MP11.host; const B = MPW11.buf.splice(0); for (const m of B) mpwRecv11(m);
+  const near = MPW11.entry && mpwNearHost11(); MPW11.entry = false;
+  floatMsg(`Tu joues chez <span class="g">${esc11(p.name())}</span> : sa planque, vos plantes${near ? '' : ' · retrouve-le sur la carte'}`);
+  saveAll();
+}
+/* tu redeviens l'hôte (il est parti, ou tu as quitté sa session) : ton monde revient */
+function mpwRestore11() {
+  const o = MPW11.own; if (!o) return; MPW11.applying++;
+  try { mpwClear11(); GROW.placed = o.placed; GROW.loose = o.loose; ECO.owned = o.owned; MPW11.own = null; MPW11.uidF = null; mpwSpawnAll11(); } catch (e) { console.warn('[multi] retour dans ton monde', e); }
+  MPW11.applying--; MPW11.ver.clear(); floatMsg('Tu retrouves <span class="g">ton monde à toi</span> : ta planque, tes plantes'); saveAll();
+}
+/* en arrivant : à côté de l'hôte, face à lui */
+function mpwNearHost11() {
+  const p = MP11.peers.get(MP11.host), S = p && p.buf.length ? p.buf[p.buf.length - 1] : null; if (!S || S.i === 'x') return false;
+  for (const r of [1.3, 1.9, 2.6, 0.9]) for (const a of [0, 0.7, -0.7, 1.4, -1.4, 2.2, -2.2, PI]) {
+    const dx = -Math.sin(S.yaw + a) * r, dz = -Math.cos(S.yaw + a) * r, x = S.x + dx, z = S.z + dz, g = groundAt(x, z, S.y + 1.2);
+    if (!isFinite(g) || Math.abs(g - S.y) > 0.45 || inCol10(x, z, g)) continue;
+    placeAt(x, g, z, Math.atan2(dx, dz)); camera.position.set(PL.pos.x, PL.camY, PL.pos.z); updateInside(1); updateLOD(); updateShadow(true); return true;
+  }
+  return false;
+}
+function mpwDoor11(o) { if (o.h !== MP11.host || !mpwOn11()) return; const it = INTER[o.i | 0]; if (!it || !it.parts || it.lockedBy || (it.kind || '') !== (o.kd || '') || !!it.open === !!o.o) return; MPW11.applying++; try { setOpen(it, !!o.o); } catch (e) { } MPW11.applying--; }
+/* 10 fois par seconde : qui est l'hôte, demander son monde, envoyer ce qu'on a changé */
+function mpwTick11(now) {
+  if (!MP11.on) return; const h = MP11.host;
+  if (h !== MPW11.host) { MPW11.host = h; MPW11.synced = ''; MPW11.wantT = 0; MPW11.buf = []; MPW11.pend = null; }
+  if (MPW11.synced !== h) {
+    if (h === MP11.uid) { if (MPW11.own) { if (!mpwFree11()) return; mpwRestore11(); } mpwPrime11(); MPW11.synced = h; return; }
+    if (MPW11.pend) { mpwTryAdopt11(); return; }
+    const p = MP11.peers.get(h); if (p && p.reach() && now - MPW11.wantT > 9000) { MPW11.wantT = now; p.sendR({ k: 'wq' }); }
+    return;
+  }
+  if (now - MPW11.scanT < 200) return; MPW11.scanT = now;
+  for (const p of MP11.peers.values()) if (p.reach()) { mpwFlush11(); return; }
+}
+/* chargement : prêt quand on est dans le monde de l'hôte (ou qu'on est l'hôte et que personne de plus ancien n'arrive) */
+function mpWaitOlder11() { const d = MP11.rd, me = d && d.m && d.m[MP11.uid]; if (!me) return false; const now = Date.now(); return roomLive11(d).some(([u, e]) => u !== MP11.uid && (e.j || 0) < (me.j || 0) && e.st !== 'game' && d.go && now - d.go < 45000); }
+const mpwReady11 = () => MP11.on && !!MP11.rd && mpwOn11() && !(MP11.host === MP11.uid && mpWaitOlder11());
 
 // ------------------------------------------------------------------ entre potes : check, cash
 function mpCheck11(p) { const now = performance.now(); if (now < MP11.ckT) return; if (!p.reach()) { toast('Pas de liaison avec lui pour l’instant'); return; } MP11.ckT = now + 1500; p.sendR({ k: 'ck' }); try { sfx5('punch', 0.25); } catch (e) { } floatMsg(`Check à <span class="g">${esc11(p.name())}</span>`); }
@@ -25043,8 +25244,9 @@ function mpTags11() {
     const a = p.av; if (!a) continue; let el = a.tag; if (!el) { el = a.tag = document.createElement('div'); el.className = 'mp11t'; box.appendChild(el); }
     let op = 0, sx = 0, sy = 0;
     if (!a.hidden && a.has && a.g && a.g.visible && !CINE.on && !(AIM && now - (a.uiT || 0) < 120)) { const d = Math.hypot(a.pos.x - c.x, a.pos.y - c.y, a.pos.z - c.z); op = clamp(1 - (d - 24) / 16, 0, 1); if (op > 0) { _v11.set(a.pos.x, a.pos.y + (a.crouch ? 1.5 : 2.05) + Math.min(0.6, d * 0.012), a.pos.z); const s = toScreen(_v11); if (!s) op = 0; else { sx = s.x; sy = s.y; } } }
-    const say = a.sayT > now ? a.say : '', L = (p.info && p.info.lvl) || (p.info0 && p.info0.lvl) || '';
-    const html = `<span><i>${L}</i><b>${esc11(p.name())}</b></span>${say ? `<em>${esc11(say)}</em>` : ''}`; if (el._h !== html) { el._h = html; el.innerHTML = html; }
+    const say = a.sayT > now ? a.say : '', L = (p.info && p.info.lvl) || (p.info0 && p.info0.lvl) || '', S = a.S || {}, W = S.w | 0;
+    const doing = S.f & 256 ? 'construit' : W === 1 ? 'arrose' : W === 2 ? 'bosse' : W === 3 ? 'à l’établi' : S.f & 16 ? 'au tel' : '';
+    const html = `<span><i>${L}</i><b>${esc11(p.name())}</b></span>${doing ? `<u>${doing}</u>` : ''}${say ? `<em>${esc11(say)}</em>` : ''}`; if (el._h !== html) { el._h = html; el.innerHTML = html; }
     const o = op.toFixed(2); if (el._o !== o) { el._o = o; el.style.opacity = o; } if (op > 0) el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
   }
 }
@@ -25062,6 +25264,7 @@ function mpNetTick11() {
     if (now - MP11.lastSend > 300) mpSendState11(0, true);
     if (now - MP11.tmT > 4000) { MP11.tmT = now; mpHostTick11(); }
     mpGiveTick11(now);
+    try { mpwTick11(now); } catch (e) { console.warn('[multi] monde', e); }
   }
   if ((MP11.on || MP11.ui) && wall - MP11.hbT > 30000) { MP11.hbT = wall; mpBeat11(true); }
   if (MP11.ok && wall - MP11.presT > 60000) { MP11.presT = wall; mpPresence11(); }
@@ -25108,7 +25311,7 @@ function mpRoomHTML11() {
     const me = u === MP11.uid, p = MP11.peers.get(u), game = e.st === 'game';
     let pill = game ? '<span class="mpp game">En jeu</span>' : '<span class="mpp lobby">Au salon</span>', ping = '';
     if (MP11.on && !me && game) { if (p && p.direct()) { const ms = Math.round(p.rtt || 0); ping = `<span class="mpping ${ms > 160 ? 'h' : ms > 80 ? 'm' : ''}">${ms} ms</span> · `; } else if (p && p.relay()) ping = '<span class="mpping m">relais</span> · '; else pill = '<span class="mpp wait">Connexion…</span>'; }
-    let where = `${ping}Niv. ${e.lvl || 1} · ${esc11(rank6(e.lvl || 1))}`; if (MP11.on && !me && p && p.av && p.av.S) { const s = p.av.S; where += s.i && s.i.startsWith('p:') ? ' · dans sa planque' : s.i === 'x' ? ' · occupé' : ` · à ${Math.round(Math.hypot(s.x - PL.pos.x, s.z - PL.pos.z))} m`; }
+    let where = `${ping}Niv. ${e.lvl || 1} · ${esc11(rank6(e.lvl || 1))}`; if (MP11.on && !me && p && p.av && p.av.S) { const s = p.av.S; where += s.i === 'x' ? ' · occupé' : s.i && s.i !== mpInst11() ? ' · dans une planque' : ` · à ${Math.round(Math.hypot(s.x - PL.pos.x, s.z - PL.pos.z))} m`; } if (MP11.on && u === MP11.host && live.length > 1) where += ' · <b class="mphost">c’est son monde</b>';
     const kick = own && !me ? `<button type="button" class="mpk${MP11.kickSure === u ? ' sure' : ''}" data-a="kick" data-u="${u}" title="Exclure de la session">${MP11.kickSure === u ? 'Exclure ?' : '✕'}</button>` : '';
     return `<div class="mpm${me ? ' me' : ''}">${img11(e.look)}<div><b><span>${esc11(e.n || '?')}</span>${u === d.own ? '<i class="mpcr" title="Chef de session">♛</i>' : ''}${me ? '<i class="mpto">toi</i>' : ''}</b><small>${where}</small></div>${pill}${kick}</div>`;
   });
@@ -25118,8 +25321,9 @@ function mpRoomHTML11() {
   if (MP11.ui === 'title') go = `<button type="button" class="b6 pri" data-a="play">${alone ? 'Jouer en ligne' : own ? 'Lancer la session' : 'Les rejoindre'}</button>${alone ? '' : '<button type="button" class="b6" data-a="leave">Quitter la session</button>'}`;
   else if (MP11.on) go = alone ? '' : '<button type="button" class="b6" data-a="leave">Quitter la session</button>';
   else go = `<button type="button" class="b6 pri" data-a="play">Passer en ligne</button>`;
-  const hint = MP11.ui === 'title' ? (alone ? 'Ta partie en ligne est à part de ta partie solo : pas d’actes, juste Paris, tes plantes, tes affaires et ta bande. Tu peux y aller seul et inviter tes potes en cours de route.' : own ? 'Quand tu lances, tes potes au salon arrivent avec toi. Les autres peuvent vous rejoindre en cours de partie.' : `C’est ${esc11(ownN)} qui lance. Tu peux aussi y aller tout de suite : la bande te retrouve dans Paris.`)
-    : MP11.on ? 'Chacun garde sa partie : ton cash, tes plantes, ta planque. La rue est commune, l’heure et la météo sont celles du plus ancien. <kbd>Entrée</kbd> pour écrire à ta bande ; vise un pote : <kbd>E</kbd> check, <kbd>F</kbd> lui filer du cash.' : 'Ta partie solo est sauvegardée avant de passer en ligne.';
+  const hostN = MP11.host === MP11.uid ? 'toi' : esc11((MP11.peers.get(MP11.host) && MP11.peers.get(MP11.host).name()) || 'ton pote');
+  const hint = MP11.ui === 'title' ? (alone ? 'Ta partie en ligne est à part de ta partie solo : pas d’actes, juste Paris, tes plantes, tes affaires et ta bande. Tu peux y aller seul et inviter tes potes en cours de route.' : own ? 'Quand tu lances, tes potes au salon arrivent avec toi, dans ton monde : vous cultivez ensemble. Les autres peuvent vous rejoindre en cours de partie.' : `C’est ${esc11(ownN)} qui lance : vous jouerez tous dans son monde.`)
+    : MP11.on ? (live.length > 1 ? `Vous jouez dans le monde de <b>${hostN}</b> : planques, plantes et objets posés sont communs, chacun voit ce que l’autre pose, arrose ou ramasse. Ton cash et ce que tu as sur toi restent à toi. ` : 'Invite tes potes : ils arrivent dans ton monde, à côté de toi. ') + '<kbd>Entrée</kbd> pour écrire à ta bande ; vise un pote : <kbd>E</kbd> check, <kbd>F</kbd> lui filer du cash.' : 'Ta partie solo est sauvegardée avant de passer en ligne.';
   return `<h3>${own ? 'Ta session' : `Session de ${esc11(ownN)}`} <i>${live.length} / ${MP11_MAX}</i></h3>${err}<div class="mpsl">${rows.join('')}</div><div class="mpgo">${go}</div><p class="mphint">${hint}</p>`;
 }
 function mpFrHTML11() {
@@ -25185,20 +25389,42 @@ function mpBusy11(txt, btns) {
 }
 
 // ------------------------------------------------------------------ partie en ligne : entrée, nouvelle partie (sans actes), réseau
+function mpLoad11() {
+  let el = $('mp11load'); if (el) return el; el = document.createElement('div'); el.id = 'mp11load'; const lg = document.querySelector('#loading .llogo') || document.querySelector('#start .tlogo .llogo');
+  el.innerHTML = `<div class="lray"></div><div class="lbox"><div class="llogo">${lg ? lg.innerHTML : ''}</div><div class="word">BULLDOG</div><h2>Paris en ligne</h2><div class="mpfs" data-c="mem"></div><p data-c="st">On rejoint ta bande…</p><button type="button" class="b6" data-a="back" hidden>Retour au menu</button></div>`;
+  for (const t of ['pointerdown', 'mousedown', 'wheel', 'contextmenu']) el.addEventListener(t, (e) => e.stopPropagation());
+  document.body.appendChild(el); return el;
+}
 function mpEntry11() {
-  $('tmenu').style.visibility = 'hidden'; const el = mpOverlay11(); el.classList.add('on'); MP11.ui = '';
-  const lg = document.querySelector('#start .tlogo .llogo'), info = NEWGAME ? 'Ta partie en ligne commence : une cave, six graines, et ta bande quand elle veut. Pas d’actes ici : juste Paris.' : `Niveau ${STORY.lvl} · ${rank6(STORY.lvl)} · ${fmtEur(ECO.money)} sur toi · jour ${gameDay()}`;
-  el.querySelector('.mpw').style.display = 'none'; let card = el.querySelector('.mpin'); if (!card) { card = document.createElement('div'); card.className = 'mpin'; el.appendChild(card); }
-  card.innerHTML = `<div class="llogo">${lg ? lg.innerHTML : ''}</div><div class="word">BULLDOG</div><h2>Paris en ligne</h2><p>${info}</p><div class="mpfs" data-c="mem"></div><button type="button" class="b6 pri" data-a="enter">Entrer dans Paris</button><button type="button" class="b6" data-a="back">Retour au menu</button>`;
-  card.onclick = (e) => { const b = e.target.closest && e.target.closest('[data-a]'); if (!b || b.disabled) return; if (b.dataset.a === 'enter') { b.disabled = true; mpEnter11(); } else if (b.dataset.a === 'back') { b.disabled = true; mpGoSolo11(true, true); } };
-  const mem = () => { const d = MP11.rd, box = card.querySelector('[data-c="mem"]'); if (!box || !card.isConnected) return; const L = d ? roomLive11(d).filter(([u]) => u !== MP11.uid) : []; const h = L.length ? L.map(([, e]) => `<div class="mpf" title="${esc11(e.n)}"><img src="${face11(e.look)}" alt=""><i>${e.st === 'game' ? 'en jeu' : 'salon'}</i></div>`).join('') : ''; if (box._h !== h) { box._h = h; box.innerHTML = h; } if (el.classList.contains('on')) setTimeout(mem, 500); };
-  mem(); const pre = () => { if (MP11.on || !card.isConnected) return; if (MP11.ok) mpEnsureRoom11().catch(mpErr11); else setTimeout(pre, 400); }; pre();
+  $('tmenu').style.visibility = 'hidden'; const el = mpLoad11(), t0 = performance.now(); MPW11.entry = true;
   const q = $('quit6'), q2 = q.cloneNode(true); q.replaceWith(q2); q2.textContent = 'Sauvegarder et quitter'; q2.addEventListener('click', () => mpGoSolo11(true));
+  const back = el.querySelector('[data-a="back"]'); back.onclick = () => { back.disabled = true; back.textContent = 'Envoi au cloud…'; mpGoSolo11(true); };
+  mpEnter11();
+  const loop = () => {
+    if (!el.isConnected) return; const now = performance.now(), d = MP11.rd, hp = MP11.peers.get(MP11.host), hn = hp ? esc11(hp.name()) : 'ton pote';
+    const st = !MP11.ok ? (MP11.err ? esc11(mpErrTxt11()) : 'Connexion au serveur…') : !d ? 'On ouvre la session…' : MP11.host !== MP11.uid ? (hp && hp.reach() ? `On charge le monde de <b>${hn}</b>…` : `Liaison avec <b>${hn}</b>…`) : mpWaitOlder11() ? 'On attend ta bande…' : 'C’est parti…';
+    const sb = el.querySelector('[data-c="st"]'); if (sb._h !== st) { sb._h = st; sb.innerHTML = st; }
+    const L = d ? roomLive11(d).filter(([u]) => u !== MP11.uid) : [], mh = L.map(([u, e]) => { const p = MP11.peers.get(u); return `<div class="mpf${p && p.reach() ? ' ok' : ''}" title="${esc11(e.n)}"><img src="${face11(e.look)}" alt=""><i>${p && p.reach() ? 'là' : e.st === 'game' ? 'en jeu' : 'arrive'}</i></div>`; }).join(''), mb = el.querySelector('[data-c="mem"]'); if (mb._h !== mh) { mb._h = mh; mb.innerHTML = mh; }
+    if (now - t0 > 10000) back.hidden = false;
+    const ready = mpwReady11();
+    if (ready || now - t0 > 32000) { mpLoadDone11(el, ready); return; }
+    setTimeout(loop, 200);
+  };
+  loop();
+}
+function mpLoadDone11(el, ready) {
+  el.classList.add('off'); setTimeout(() => el.remove(), 800); try { snd6('level'); } catch (e) { }
+  if (!ready) mpNote11('Pas encore de liaison avec ta bande : tu joues dans ton monde en attendant.', 'Ça se raccroche tout seul');
+  MP11.needLock = true; lockPointer(); setTimeout(mpLockHint11, 120);
+}
+/* le navigateur ne donne la souris qu'après un clic : on le dit, au milieu, sans menu */
+function mpLockHint11() {
+  let h = $('mp11go'); if (!MP11.needLock || locked || PAD11.mode === 'pad' || !started) { if (h) h.remove(); return; }
+  if (!h) { h = document.createElement('div'); h.id = 'mp11go'; h.innerHTML = 'Clique pour jouer'; document.body.appendChild(h); }
 }
 function mpEnter11() {
-  const el = $('mp11'); el.classList.remove('on'); const c = el.querySelector('.mpin'); if (c) c.remove(); el.querySelector('.mpw').style.display = ''; $('tmenu').style.visibility = '';
-  try { snd6('level'); } catch (e) { }
-  if (NEWGAME) mpNewGame11(); else { leaveTitle(); started = true; lockPointer(); }
+  const el = $('mp11'); if (el) { el.classList.remove('on'); const c = el.querySelector('.mpin'); if (c) c.remove(); el.querySelector('.mpw').style.display = ''; } MP11.ui = ''; $('tmenu').style.visibility = '';
+  if (NEWGAME) mpNewGame11(); else { leaveTitle(); started = true; }
   mpNetStart11();
 }
 function mpNewGame11() {
@@ -25210,11 +25436,11 @@ function mpNewGame11() {
   [['nut_grow', 5.8], ['nut_bloom', 5.6]].forEach(([n, u]) => { const w = cavePt(u, -7.6), L = { uid: newUid(), it: q(n, { ml: 600 }), x: w.x, y: -2.694, z: w.z, rot: 0, prop: 'cave', parent: null }; GROW.loose.push(L); spawnLoose(L); }); climateStep(2); updateCeilLights();
   STORY.ch = 'libre'; STORY.m10 = { ok: {}, d: {}, busy: false }; syncTerr10(); STORY.chests = { 0: 1, 1: 1 }; STORY.msgT = 120; calcEff(); ambLock = null; updateDayNight(true);
   const p = cavePt(0.75, -5.9); placeAt(p.x, -2.69, p.z, 0); PL.pos.y = -2.69; PL.camY = -1.01; PL.yaw = PI; camera.position.set(PL.pos.x, PL.camY, PL.pos.z); updateInside(1); updateLOD(); updateShadow(true); refreshHotbar();
-  NEWGAME = false; mainHud10(true); marks6(); saveAll(); lockPointer();
-  setTimeout(() => { floatMsg('<span class="g">Paris en ligne</span> · ta cave, tes graines, ta bande'); tip6('mp_a', 'Ta partie en ligne démarre ici, sans actes : <b>Échap</b>, onglet <b>Bande</b> pour inviter tes potes (5 par session). <kbd>Entrée</kbd> pour leur écrire.', 'En ligne'); tip6('a1', 'Tes coffres contenaient du matos : <kbd>B</kbd> ouvre le <b>mode création</b>. Pose un <b>pot</b> au sol et accroche la <b>lampe</b> juste au-dessus, au plafond.', 'Ta cave'); }, 900);
+  NEWGAME = false; mainHud10(true); marks6(); saveAll();
+  const tips = () => { if ($('mp11load')) { setTimeout(tips, 400); return; } if (MPW11.own) return; floatMsg('<span class="g">Paris en ligne</span> · ta cave, tes graines, ta bande'); tip6('mp_a', 'Ta partie en ligne démarre ici, sans actes : <b>Échap</b>, onglet <b>Bande</b> pour inviter tes potes (5 par session). <kbd>Entrée</kbd> pour leur écrire.', 'En ligne'); tip6('a1', 'Tes coffres contenaient du matos : <kbd>B</kbd> ouvre le <b>mode création</b>. Pose un <b>pot</b> au sol et accroche la <b>lampe</b> juste au-dessus, au plafond.', 'Ta cave'); }; setTimeout(tips, 900);
 }
 async function mpNetStart11() {
-  MP11.on = true; mpHud11(); if (!MP11.ok) { setTimeout(mpNetStart11Retry, 5000); return; }
+  MP11.on = true; mpHud11(); if (!MP11.ok) { const w = () => { if (!MP11.on || MP11.room) return; if (MP11.ok) mpNetStart11(); else setTimeout(w, 400); }; setTimeout(w, 400); return; }
   try { await mpEnsureRoom11(); } catch (e) { mpErr11(e); setTimeout(mpNetStart11Retry, 8000); return; }
   mpSigListen11(); mpBeat11(true); mpPresence11(); mpSaveMode11();
 }
@@ -25250,7 +25476,7 @@ const _npcPick11 = npcPick; npcPick = function (maxD = 3.2) {
 };
 const _mapExtra11 = mapExtra6; mapExtra6 = function (rev, near) {
   const o = _mapExtra11(rev, near); if (!MP11.on) return o;
-  for (const p of MP11.peers.values()) { const a = p.av; if (!a || !a.has || !a.S || a.S.i === 'x') continue; o.push({ id: 'mp_' + p.uid, kind: 'contact', x: a.pos.x, z: a.pos.z, name: p.name(), sub: a.S.i ? 'Ta bande · dans sa planque' : `Ta bande · niveau ${(p.info && p.info.lvl) || '?'}` }); }
+  for (const p of MP11.peers.values()) { const a = p.av; if (!a || !a.has || !a.S || a.S.i === 'x') continue; o.push({ id: 'mp_' + p.uid, kind: 'contact', x: a.pos.x, z: a.pos.z, name: p.name(), sub: a.S.i ? 'Ta bande · dans une planque' : `Ta bande · niveau ${(p.info && p.info.lvl) || '?'}` }); }
   return o;
 };
 const mpBand11 = () => MP11.on && [...MP11.peers.values()].some((p) => p.reach());
@@ -25267,6 +25493,13 @@ addEventListener('keydown', (e) => {
 addEventListener('keydown', (e) => { if (e.code === 'Escape' && MP11.ui === 'title' && !MP11.nmEdit) { e.preventDefault(); mpClose11(); } });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && MP11.chatOn && PAD11.mode !== 'pad') mpChatClose11(); });
 addEventListener('pagehide', () => { for (const p of MP11.peers.values()) { try { if (p.direct()) p.r.send('{"k":"bye"}'); } catch (e) { } } });
+const _buyProp11 = buyProp; buyProp = function (p, gift) { const had = !!ECO.owned[p.id]; _buyProp11(p, gift); if (had || !ECO.owned[p.id] || !MP11.on) return; if (MPW11.own) { MPW11.own.owned[p.id] = true; saveEco(); } if (mpwOn11()) mpwAll11({ k: 'ow', id: p.id, h: MP11.host }); };
+const _setOpen11 = setOpen; setOpen = function (it, open, instant) { _setOpen11(it, open, instant); if (instant || MPW11.applying || !mpwOn11()) return; const i = INTER.indexOf(it); if (i >= 0) mpwAll11({ k: 'dr', i, o: !!open, kd: it.kind || '', h: MP11.host }); };
+/* chez un invité, le monde est celui de l'hôte : les visites et les descentes, c'est chez l'hôte qu'elles se jouent (tout le monde en voit le résultat) */
+const _raid9_11 = updateRaid9; updateRaid9 = function (dt) { if (MPW11.own && !RAID9.on) return; return _raid9_11(dt); };
+const _desc11 = descente10; descente10 = async function (p) { if (MPW11.own) return; return _desc11(p); };
+addEventListener('mousedown', (e) => { if (!MP11.needLock || locked || !started || MENU6.on || uiModal || $('mp11load') || e.button !== 0) return; lockPointer(); }, true);
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement) { MP11.needLock = false; const h = $('mp11go'); if (h) h.remove(); } else if (MP11.needLock) setTimeout(mpLockHint11, 60); });
 async function mpBoot11() {
   const a = window.BD_CLOUD.account(); if (!a.signed || !window.BD_CLOUD.net) return;
   if (!MP11.net) { MP11.net = window.BD_CLOUD.net(); if (!MP11.net) return; MP11.uid = MP11.net.uid; MP11.pid = rid11(12); MP11.mode = window.BD_CLOUD.mode(); }
