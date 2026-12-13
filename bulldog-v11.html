@@ -6493,10 +6493,10 @@ function renderFarShadow() {
 function updateShadow(force) {
   const p = camera.position;
   const dx = p.x - shadowCenter.x, dz = p.z - shadowCenter.z;
-  if (!force && dx * dx + dz * dz < Math.pow(Q.shadowR * 0.28, 2)) return;
+  const cy12 = p.y > 60 ? Math.round(p.y - 1.7) : 0; if (!force && dx * dx + dz * dz < Math.pow(Q.shadowR * 0.28, 2) && cy12 === shadowCenter.y) return;
   // centre aligné sur la grille des texels (pas de scintillement)
   const step = (Q.shadowR * 2) / Q.shadow * 8;
-  shadowCenter.set(Math.round(p.x / step) * step, 0, Math.round(p.z / step) * step);
+  shadowCenter.set(Math.round(p.x / step) * step, cy12, Math.round(p.z / step) * step);
   sun.target.position.copy(shadowCenter);
   sun.position.copy(shadowCenter).addScaledVector(sunDir, 500);
   sun.target.updateMatrixWorld(); sun.updateMatrixWorld();
@@ -9313,6 +9313,7 @@ const ITEMLIB = (() => {
   }
   const POTS = {
     pot11: { sq: true, foot: 0.27, H: 0.266, yb: 0.034, ytop: 0.259, rb: 0.091, rt: 0.108, soil: 0.244, vol: 11 },
+    rail12: { sq: true, foot: 0.28, H: 0.26, yb: 0.034, ytop: 0.25, rb: 0.1, rt: 0.12, soil: 0.235, vol: 14 },
     pot_fab15: { R: 0.15, Rb: 0.145, Hp: 0.22, felt: 'feltGrey', foot: 0.36, vol: 15 },
     pot_fab25: { R: 0.18, Rb: 0.172, Hp: 0.28, felt: 'feltBlack', foot: 0.42, vol: 25 },
     pot_air20: { R: 0.16, Rb: 0.155, Hp: 0.3, air: true, foot: 0.38, vol: 20 },
@@ -12775,7 +12776,7 @@ function climateStep(dtH) {
     if (r.on && P.ozone) get(k).ozone = true;
     if (r.on) {
       if (P.dehum || r.id === 'dehum') get(k).dehum = Math.max(get(k).dehum, P.dehum || 1);
-      else if (r.id === 'humid') get(k).humid = 1;
+      else if (P.humid || r.id === 'humid') get(k).humid = Math.max(get(k).humid || 0, P.humid || 1);
       else if (P.wind) get(k).wind += P.wind;
       else if (isFan(r.id)) { const src = fanSource(r), d = ductDest(r) || (r.ductIn ? { key: 'room:' + r.prop, filt: false } : null); get(src).outs.push({ flow: P.flow, filt: !!r.filter, to: d && d.key !== src ? d : null }); }
       else if (P.heat) { const e = get(k); e.heat += P.heat; e.hset = e.hset == null ? (r.set || 22) : Math.min(e.hset, r.set || 22); }
@@ -12854,7 +12855,7 @@ function updateGrow(dt) {
         if (rt.rec.slots) dryStep(rt, dtH);
         if (PROD[rt.rec.id] && PROD[rt.rec.id].mach) machineStep(rt, dtH);
       }
-      for (const j of allJars()) if (!MPW11.own || !(j.loose || j.in9)) jarTick(j.it, dtH);
+      for (const j of allJars()) if (!MPW11.own || !(j.loose || j.in9)) { const L = j.loose, cab = L && L.parent != null ? GROW.placed.find((q) => q.uid === L.parent) : null, cv = !!(cab && cab.id === 'cure12' && cab.on !== false); jarTick(j.it, cv ? dtH * 2 : dtH); if (cv && j.it.c && j.it.c.stage !== 'wet') j.it.c.hum = Math.min(j.it.c.hum, 0.3); }
       if (GROW.held && GROW.held.lot && GROW.held.lot.d < 1) { const l = GROW.held.lot; l.heldH = (l.heldH || 0) + dtH * 0.1; if (l.heldH > 30) l.q = Math.max(0.05, l.q - 0.002 * dtH); }
     }
   }
@@ -13805,7 +13806,7 @@ function ductDest(rec) {         // destination de l'air d'un extracteur → cl�
   if (to.k === 'tent' && ITEMS3.get(to.uid)) return { key: 'tent:' + to.uid, filt: false };
   return { key: 'room:' + rec.prop, filt: false };
 }
-const climOf = (rec) => CLIM[encOf(rec)] || { T: 20.5, RH: 50, fan: 0, ext: 0, odor: 0 };
+const climOf = (rec) => { const c = CLIM[encOf(rec)] || { T: 20.5, RH: 50, fan: 0, ext: 0, odor: 0 }; return window.__open12 && window.__open12(rec) ? Object.assign({}, c, { wind: Math.max(c.wind || 0, 0.7) }) : c; };
 
 // ---------------------------------------------------------------- lumière reçue par une plante
 function plantTopY(rt) { const s = potSoilWorld(rt); return s.y + (rt.plant ? rt.plant.height : estHeight(rt.rec.plant)); }
@@ -13841,7 +13842,7 @@ function plantStep(rt, dtH) {
   const m = pot.water;
   // germination
   if (pr.germ < 1) {
-    if (m > 0.18 && T > 15 && T < 33) pr.germ = Math.min(1, pr.germ + days / 2.8 * (1 + SK('germ')) * (T > 20 && T < 28 ? 1 : 0.6));
+    if (m > 0.18 && T > 15 && T < 33) pr.germ = Math.min(1, pr.germ + days / 2.8 * (1 + SK('germ') + ((AURA[r.prop] || {}).germ || 0)) * (T > 20 && T < 28 ? 1 : 0.6));
     if (pr.germ >= 1) pr.sprout = GROW.min;
     if (m <= 0.02) { pr.dryT = (pr.dryT || 0) + dtH * 0.3; if (pr.dryT > 96) { pr.dead = true; pr.why = 'La graine a séché faute d’eau'; } }
     return;
@@ -13867,7 +13868,7 @@ function plantStep(rt, dtH) {
   rt.G = G;
   if (lit) pr.gl = G; else if (!L.any) pr.gl = 0;
   const Gd = pr.gl !== undefined ? pr.gl : G;     // vigueur de la plante pendant ses heures de lumière
-  const maxSize = (0.8 + Lp * 0.018) * (S.auto ? 0.78 : 1);
+  const maxSize = (0.8 + Math.min(Lp, 50) * 0.018 + Math.max(0, Lp - 50) * 0.002) * (S.auto ? 0.78 : 1);
   const litH = lit ? dtH * (L.short ? 0.5 : 0.8) * kG : 0, vegDays = (S.auto ? Math.min(20, S.autoAt * 1.6) : 24);
   // revégétation si une photopériodique repasse en jours longs pendant la floraison
   const reveg = flowering && !S.auto && L.any && !L.short;
@@ -18297,7 +18298,7 @@ function rxDepthMat(o, m) { if (o.customDepthMaterial) return o.customDepthMater
 // cloisons : les boîtes de collision des murs servent d'écran
 function rxWallsMesh(prop) { let e = RXSH.list.get(prop); if (e) return e; const B = rxBoxes(prop, (c) => !c.item), m = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshBasicMaterial(), Math.max(1, B.n)), M = new THREE.Matrix4(); for (let i = 0; i < B.n; i++) { const o = i * 8, a = B.a[o + 2], b = B.a[o + 3], ha = Math.max(0.01, B.a[o + 4] - 0.012), hb = Math.max(0.01, B.a[o + 5] - 0.012), y0 = B.a[o + 6], y1 = B.a[o + 7]; M.set(a * ha, 0, -b * hb, B.a[o], 0, (y1 - y0) / 2, 0, (y0 + y1) / 2, b * ha, 0, a * hb, B.a[o + 1], 0, 0, 0, 1); m.setMatrixAt(i, M); } m.count = B.n; m.frustumCulled = false; m.updateMatrixWorld(); e = m; RXSH.list.set(prop, e); return e; }
 function rxBoxes(prop, f) { // boîtes actives autour d'un bien : [cx, cz, ax, az, ha, hb, y0, y1] × n
-  const R = RXR.rooms.filter((r) => r.prop === prop && !r.tent), out = [], ids = [], seen = new Set(), ig = R[0] ? R[0].ign || 99 : 99; let y0 = 1e9, y1 = -1e9; for (const r of R) { y0 = Math.min(y0, r.y0 - 0.5); y1 = Math.max(y1, r.y1 + 0.5); cellsAround(r.cx, r.cz, Math.hypot(r.hw, r.hd) + 0.6, (c) => { if (c.off || c.t !== 0 || c.y0 > ig || c.y1 < y0 || c.y0 > y1 || seen.has(c)) return; if (f && !f(c)) return; const dx = c.cx - r.cx, dz = c.cz - r.cz, e = Math.hypot(c.ha, c.hb); if (Math.hypot(dx, dz) > Math.hypot(r.hw, r.hd) + e + 0.8) return; seen.add(c); out.push(c.cx, c.cz, c.ax, c.az, c.ha, c.hb, Math.max(c.y0, -50), Math.min(c.y1, 60)); ids.push(c.item || 0); }); } return { a: new Float32Array(out), n: out.length / 8, ids };
+  const R = RXR.rooms.filter((r) => r.prop === prop && !r.tent), out = [], ids = [], seen = new Set(), ig = R[0] ? R[0].ign || 99 : 99; let y0 = 1e9, y1 = -1e9; for (const r of R) { y0 = Math.min(y0, r.y0 - 0.5); y1 = Math.max(y1, r.y1 + 0.5); cellsAround(r.cx, r.cz, Math.hypot(r.hw, r.hd) + 0.6, (c) => { if (c.off || c.t !== 0 || c.y0 > ig || c.y1 < y0 || c.y0 > y1 || seen.has(c)) return; if (f && !f(c)) return; const dx = c.cx - r.cx, dz = c.cz - r.cz, e = Math.hypot(c.ha, c.hb); if (Math.hypot(dx, dz) > Math.hypot(r.hw, r.hd) + e + 0.8) return; seen.add(c); out.push(c.cx, c.cz, c.ax, c.az, c.ha, c.hb, y0 > 90 ? Math.max(c.y0, y0 - 50) : Math.max(c.y0, -50), y0 > 90 ? Math.min(c.y1, y1 + 60) : Math.min(c.y1, 60)); ids.push(c.item || 0); }); } return { a: new Float32Array(out), n: out.length / 8, ids };
 }
 const _swap = [], _hid = [], _geo = [];
 function rxShadow(slot, i) {
@@ -18943,7 +18944,7 @@ function rxInit() {
   const keep = new Set([sun, sun.target, hemi, camera]); RXR.isKeep = (o) => keep.has(o) || o.isLight || o.userData.rxKeep; rxInvalidate();
 }
 // la pièce est-elle fermée (porte close, aucune fenêtre découverte) ?
-let rxSealT = 0; function rxSealed(dt) { rxSealT -= dt; if (rxSealT > 0) return; rxSealT = 0.2; RXR.port = false; const h = RXR.here; if (!h || SET7.on || BOAT.on || TIT.on || CINE.on) { RXR.sealed = false; return; } const pid = h.pid; if (!pid) { RXR.sealed = false; return; } let open = false, door = false; for (const r of RXR.rooms) if (r.pid === pid && r.wins.some(rxWinOpen)) open = true; for (const it of INTER) if (it.prop === pid && (it.kind === 'door' || it.kind === 'window' || it.kind === 'garage' || it.kind === 'slide') && (it.open || it.parts.some((p) => p.t > 0.001))) open = door = true; RXR.sealed = !open && !['peniche'].includes(pid); RXR.port = !RXR.sealed && !door && pid !== 'peniche'; if (RXR.sealed || RXR.port) rxCityList(); RXR.sealI = INTCH.has(pid) ? null : h; }
+let rxSealT = 0; function rxSealed(dt) { rxSealT -= dt; if (rxSealT > 0) return; rxSealT = 0.2; RXR.port = false; const h = RXR.here; if (!h || SET7.on || BOAT.on || TIT.on || CINE.on) { RXR.sealed = false; return; } const pid = h.pid; if (!pid) { RXR.sealed = false; return; } let open = false, door = false; for (const r of RXR.rooms) if (r.pid === pid && r.wins.some(rxWinOpen)) open = true; for (const it of INTER) if (it.prop === pid && (it.kind === 'door' || it.kind === 'window' || it.kind === 'garage' || it.kind === 'slide') && (it.open || it.parts.some((p) => p.t > 0.001))) open = door = true; RXR.sealed = !open && !['peniche', 'peniche12'].includes(pid); RXR.port = !RXR.sealed && !door && !['peniche', 'peniche12'].includes(pid); if (RXR.sealed || RXR.port) rxCityList(); RXR.sealI = INTCH.has(pid) ? null : h; }
 const INTCH = new Set(['cave']);
 const _bx = new THREE.Box3(), _sp = new THREE.Sphere(); function rxCityList() { const c = camera.position, out = []; for (const o of scene.children) { if (RXR.isKeep(o) || CHUNK_SET.has(o)) continue; let x = o.position.x, z = o.position.z, r = 0; if (x === 0 && z === 0) { let s = o.__rs; if (s === undefined) { try { _bx.setFromObject(o); _bx.getBoundingSphere(_sp); s = o.__rs = _bx.isEmpty() ? null : [_sp.center.x, _sp.center.z, _sp.radius]; } catch (e) { s = o.__rs = null; } } if (s) { x = s[0]; z = s[1]; r = s[2]; if (r > 40) { out.push(o); continue; } } } if (Math.hypot(x - c.x, z - c.z) - r > 14) out.push(o); } RXR.cityObj = out; }
 const CHUNK_SET = new Set();
@@ -20521,7 +20522,7 @@ function homePut9(pid, it) {
   for (let k = 0; k < 12 && left && !gone9(left); k++) { const S = { k: 'bag', t: left.g > 400 ? 'sport' : 'cabas', s: [] }, n = SAC9[S.t].slots; while (S.s.length < n) S.s.push(null); left = putIn9(S.s, 0, n, left); deliver([S], pid); } saveGrow();
 }
 // ------------------------------------------------------------------ l’argent caché chez soi
-const homeCash9 = (pid) => refs9('home', pid).reduce((a, r) => a + (r.it.k === 'cash' ? r.it.v : 0), 0) + (pid ? 0 : STORY.vault || 0), funds9 = () => ECO.money + homeCash9();
+const homeCash9 = (pid) => refs9('home', pid).reduce((a, r) => a + (r.it.k === 'cash' ? r.it.v : 0), 0) + (pid ? 0 : STORY.vault || 0), funds9 = () => (window.__unl12 && window.__unl12() ? 1e12 : ECO.money + homeCash9());
 function takeHome9(v) { for (const r of refs9('home').filter((x) => x.it.k === 'cash').sort((a, b) => (a.w === 'box') - (b.w === 'box') || a.it.v - b.it.v)) { if (v <= 0.001) break; const t = Math.min(r.it.v, v); r.it.v -= t; v -= t; if (r.it.b && t > 0) { delete r.it.b; } if (r.it.v < 0.5) r.rm(); else if (r.L) refreshLoose(r.L.uid); } if (v > 0.001 && STORY.vault) { const t = Math.min(STORY.vault, v); STORY.vault -= t; v -= t; } BOX9.dirty = true; return v; }
 // gros achats (planque, coffre, compétence, recrue) : ce que tu as sur toi, puis quelqu’un passe prendre le reste chez toi
 function payBig9(c) { if (funds9() + 0.001 < c) return false; const a = Math.min(ECO.money, c); ECO.money -= a; const r = c - a; if (r > 0.001) { takeHome9(r); floatMsg(`${fmtEur(a)} sur toi · <span class="g">${fmtEur(r)}</span> sortis de tes planques`); } refreshMoney(); save9(); return true; }
@@ -22561,7 +22562,7 @@ function renderCrew9() {
 // ------------------------------------------------------------------ réglages et commandes
 function renderSet() {
   const seg = (k, v, o) => `<div class="seg" data-k="${k}">${o.map(([a, b]) => `<button data-v="${a}" class="${String(v) === String(a) ? 'on' : ''}">${b}</button>`).join('')}</div>`, rng = (k, v, a, b, s, f) => `<input type="range" data-r="${k}" min="${a}" max="${b}" step="${s}" value="${v}"><em>${f(v)}</em>`; const F = { sens: (v) => (+v).toFixed(2), fov: (v) => Math.round(v) + '°', vol: (v) => Math.round(v * 100) + ' %', mus: (v) => Math.round(v * 100) + ' %' };
-  $('p-set').innerHTML = `<h2>Réglages</h2>${acctRow11()}${ctlRow11()}${gfxRows9()}<div class="srow"><b>Sensibilité</b>${rng('sens', SET.sens, 0.2, 3, 0.05, F.sens)}</div><div class="srow"><b>Champ de vision</b>${rng('fov', SET.fov, 55, 100, 1, F.fov)}</div><div class="srow"><b>Musique</b>${rng('mus', SET.mus === undefined ? 0.7 : SET.mus, 0, 1, 0.05, F.mus)}</div><div class="srow"><b>Sons d’interface</b>${rng('vol', SET.vol === undefined ? 1 : SET.vol, 0, 1.5, 0.05, F.vol)}</div><div class="srow"><b>Conseils à l’écran</b>${seg('tips', SET.tips === 0 ? 0 : 1, [[1, 'Brefs'], [0, 'Aucun']])}</div><div class="srow"><b>Axe vertical inversé</b>${seg('invert', SET.invert ? 1 : 0, [[0, 'Non'], [1, 'Oui']])}</div><div class="srow"><b>Compteur d’images</b>${seg('fps', SET.fps ? 1 : 0, [[0, 'Masqué'], [1, 'Affiché']])}</div>`;
+  $('p-set').innerHTML = `<h2>Réglages</h2>${acctRow11()}${ctlRow11()}${gfxRows9()}<div class="srow"><b>Sensibilité</b>${rng('sens', SET.sens, 0.2, 3, 0.05, F.sens)}</div><div class="srow"><b>Champ de vision</b>${rng('fov', SET.fov, 55, 100, 1, F.fov)}</div><div class="srow"><b>Plein écran</b>${seg('fs12', SET.fs12 === false ? 0 : 1, [[1, 'Oui'], [0, 'Non']])}</div><div class="srow"><b>Musique</b>${rng('mus', SET.mus === undefined ? 0.7 : SET.mus, 0, 1, 0.05, F.mus)}</div><div class="srow"><b>Sons d’interface</b>${rng('vol', SET.vol === undefined ? 1 : SET.vol, 0, 1.5, 0.05, F.vol)}</div><div class="srow"><b>Conseils à l’écran</b>${seg('tips', SET.tips === 0 ? 0 : 1, [[1, 'Brefs'], [0, 'Aucun']])}</div><div class="srow"><b>Axe vertical inversé</b>${seg('invert', SET.invert ? 1 : 0, [[0, 'Non'], [1, 'Oui']])}</div><div class="srow"><b>Compteur d’images</b>${seg('fps', SET.fps ? 1 : 0, [[0, 'Masqué'], [1, 'Affiché']])}</div>`;
   $('p-set').querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { const k = b.parentNode.dataset.k, v = b.dataset.v; if (b.disabled) return; if (gfxClick9(k, v)) { snd6('ui'); renderSet(); return; } if (k === 'speed') { GROW.speed = v; saveGrow(); } else { SET[k] = k === 'quality' ? v : v === '1'; saveSettings(); if (k === 'quality') { applyQuality(); updateShadow(true); } if (k === 'fps') $('fps').style.display = SET.fps ? 'block' : 'none'; } snd6('ui'); renderSet(); })); { const r9 = $('p-set').querySelector('.redo9'); if (r9) r9.addEventListener('click', () => { snd6('ui'); bench9(); }); } $('p-set').querySelectorAll('[data-r]').forEach((i) => i.addEventListener('input', () => { const k = i.dataset.r; SET[k] = +i.value; i.nextElementSibling.textContent = F[k](i.value); saveSettings(); if (k === 'mus') MUSIC6.vol(SET.mus); }));
 }
 function renderKeys() {
@@ -25133,7 +25134,7 @@ function mpSendState11(dt, idle) {
   if (!moving && now - MP11.lastSend < 200) return; if (moving && now - MP11.lastSend < 14) return;
   MP11.lastSend = now; MP11.lastYaw = PL.yaw; MP11.lastPitch = PL.pitch;
   const big = (GROW.worn || []).some((b) => !SAC9[b.t].sm);
-  const f = (PL.crouch ? 1 : 0) | (PL.onGround ? 2 : 0) | (KEYS.ShiftLeft || KEYS.ShiftRight ? 4 : 0) | (GUN7.on ? 8 : 0) | (PHONE.on ? 16 : 0) | (FIGHT.on ? 32 : 0) | (GUN7.on && GUN7.z > 0.3 ? 64 : 0) | (big ? 128 : 0) | (BUILD.on ? 256 : 0);
+  const f = (PL.crouch ? 1 : 0) | (PL.onGround ? 2 : 0) | (KEYS.ShiftLeft || KEYS.ShiftRight ? 4 : 0) | (GUN7.on ? 8 : 0) | (PHONE.on ? 16 : 0) | (FIGHT.on ? 32 : 0) | (GUN7.on && GUN7.z > 0.3 ? 64 : 0) | (big ? 128 : 0) | (BUILD.on ? 256 : 0) | (ELV12.on ? 512 : 0);
   const s = JSON.stringify(['s', ++MP11.seq, Math.round(now), r3(PL.pos.x), r3(PL.pos.y), r3(PL.pos.z), r2(v.x), r2(v.y), r2(v.z), r3(PL.yaw), r3(PL.pitch), f, mpInst11(), mpHeld11(), MP11.pn, GUN7.n | 0, MP11.hn, STORY.lvl | 0, mpWork11(), mpGhost11()]);
   for (const p of MP11.peers.values()) if (p.reach() && p.game()) p.sendU(s);
 }
@@ -25844,6 +25845,7 @@ const HIDE12 = new Set(['emp', 'box', 'sk', 'crew']);
     _rm(); if (!MENU6.on || !ON12) return; const t = MENU6.tab;
     const B = { pass: passReady12(), bst: bstTotal12() };
     $('mtabs').querySelectorAll('button').forEach((b) => { const n = B[b.dataset.t]; if (n === undefined) return; const e = b.querySelector('em'); e.textContent = n > 99 ? '99' : n; e.style.display = n ? '' : 'none'; });
+    if (unl12()) $('mcash').innerHTML = 'Illimité <small>argent sans fin</small>';
     if (t === 'pass') passRender12($('p-pass')); else if (t === 'bst') bstRender12($('p-bst')); else if (t === 'cas') casRender12($('p-cas'));
   };
 }
@@ -26076,7 +26078,7 @@ if (ON12) {
   LAMP_SPEC.quantum12 = { ppfd: 1150, heat: 0.36, cover: 2.3, min: 0.3, col: 0xffe8f2, i: 7.8 }; LAMP_W.quantum12 = 1200; RXI.quantum12 = 13.5;
   B('quantum12', 'eclairage', 'LED Quantum Board 1200 W', 4200, 'hang', 'quantum12', 'Une plaque blanche d’un mètre, deux mille diodes. Couvre une tente entière, chauffe à peine.', ['1 150 µmol/m²/s', 'Couvre 2,3 m', 'Peu de chaleur'], { rar: 3 });
   /* climat et automatismes */
-  B('co2gen12', 'climat', 'Générateur de CO₂', 1800, 'floor', 'co2gen12', 'Une bouteille, un détendeur, une minuterie. Les plantes de la pièce respirent mieux et poussent plus vite.', ['+15 % de croissance dans la pièce', '+8 % de floraison', 'Un seul par pièce compte vraiment'], { rar: 2, sw: 1, growA: 0.15, flowerA: 0.08 });
+  B('co2gen12', 'climat', 'Brûleur CO₂ pro', 1800, 'floor', 'co2gen12', 'Une bouteille, un brûleur, une minuterie : du CO₂ pendant toute la floraison. Les têtes s’épaississent, la récolte pèse plus lourd.', ['+8 % de récolte dans la pièce', '+5 % de floraison', 'Se cumule avec le diffuseur de CO₂ classique'], { rar: 2, sw: 1, yieldA: 0.08, flowerA: 0.05 });
   B('drip12', 'controle', 'Goutte-à-goutte 40 L', 950, 'floor', 'drip12', 'Bac, pompe et tuyaux. Arrose tout seul les pots à moins de 1,8 m quand la terre sèche.', ['Arrose les pots autour (1,8 m)', 'Branché au robinet : jamais vide', 'S’éteint comme une lampe'], { rar: 2, sw: 1 });
   B('cryo12', 'deco', 'Tube cryogénique du labo', 6500, 'floor', 'cryo12', 'Un des tubes du labo caché, démonté une nuit. Un plant figé dans le givre, éclairé par en dessous.', ['Style +8', 'Éclaire autour de lui', 'Fait toujours son effet'], { rar: 3, style: 8 });
   for (const id of ITEMS12) { const p = PRODUCTS.find((q) => q.id === id); if (p) PROD[id] = p; } for (const k of ['myco12', 'melasse12', 'nuit12', 'cryo12', 'serum12']) PROD['nut_' + k] = PRODUCTS.find((q) => q.id === 'nut_' + k);
@@ -26662,9 +26664,9 @@ if (ON12) { const fix = () => { if (STORY.ch !== 'libre') STORY.ch = 'libre'; };
 
 // ------------------------------------------------------------------ V12 · branchements
 /* chaque image : portraits en attente (même au titre), goutte-à-goutte et temps de Pass en ligne */
-{ const _uv = updateV6; updateV6 = function (dt, simDt) { _uv(dt, simDt); try { faceTick12(); } catch (e) { } if (ON12 && started && simDt > 0) { try { dripTick12(simDt); passTimeTick12(simDt); } catch (e) { console.warn('[en ligne]', e); } } }; }
+{ const _uv = updateV6; updateV6 = function (dt, simDt) { _uv(dt, simDt); try { faceTick12(); } catch (e) { } if (ON12 && started && simDt > 0) { try { dripTick12(simDt); passTimeTick12(simDt); mach13Tick(simDt); } catch (e) { console.warn('[en ligne]', e); } } }; }
 /* au démarrage : la porte du labo dans le mur du quai (partie en ligne seulement) */
-{ const _i6 = initV6; initV6 = function () { _i6(); try { labDoor12(); } catch (e) { console.warn('[labo] porte', e); } }; }
+{ const _i6 = initV6; initV6 = function () { _i6(); try { labDoor12(); } catch (e) { console.warn('[labo] porte', e); } try { elvKiosks12(); } catch (e) { console.warn('[ascenseur]', e); } }; }
 /* en entrant dans une partie en ligne : anciens coffres → boosters, anciennes compétences → remboursées, labo appliqué */
 {
   const _me = mpEnter11; mpEnter11 = function () {
@@ -26685,6 +26687,322 @@ if (ON12) { const fix = () => { if (STORY.ch !== 'libre') STORY.ch = 'libre'; };
 if (ON12) { const c = CATS.find((x) => x[0] === 'nouveau'); if (c) c[1] = 'Nouveautés en ligne'; }
 /* le profil des potes arrive : leurs cosmétiques aussi */
 { const _fw = mpFriendsWatch11; mpFriendsWatch11 = function () { return _fw(); }; }
+
+
+// ------------------------------------------------------------------ V12 · plein écran (solo et en ligne)
+/* Le navigateur n'accepte le plein écran qu'après un geste du joueur : on le demande au premier clic sur l'écran titre et à
+   chaque clic qui lance ou reprend la partie. Échap le quitte (règle des navigateurs, impossible à empêcher sous Safari) ;
+   « Reprendre » (ou un clic dans le jeu) y revient. Réglages → Plein écran : Oui / Non. */
+const fsOn12 = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function fsGo12() {
+  if (SET.fs12 === false || fsOn12() || window.BD_MOBILE) return;
+  const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (!f) return;
+  try { const r = f.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => { }); } catch (e) { try { f.call(el); } catch (e2) { } }
+}
+function fsOff12() { if (!fsOn12()) return; const f = document.exitFullscreen || document.webkitExitFullscreen; try { const r = f && f.call(document); if (r && r.catch) r.catch(() => { }); } catch (e) { } }
+{ const _lp = lockPointer; lockPointer = function () { fsGo12(); return _lp(); }; }
+addEventListener('pointerdown', (e) => { if (e.isTrusted && e.button === 0 && (TIT.on || LOB12.on)) fsGo12(); }, true);
+document.addEventListener('click', (e) => { const b = e.target && e.target.closest && e.target.closest('.seg[data-k="fs12"] button'); if (!b) return; setTimeout(() => { if (SET.fs12 === false) fsOff12(); else fsGo12(); }, 0); }, true);
+/* le canvas suit la nouvelle taille de l'écran */
+for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => setTimeout(() => dispatchEvent(new Event('resize')), 60));
+
+// ------------------------------------------------------------------ V12 · argent illimité (compte du créateur, en ligne seulement)
+/* Le compte est reconnu par l'empreinte SHA-256 de son adresse : l'adresse elle-même n'est écrite nulle part dans le jeu.
+   Tout achat passe sans rien retirer (boutique, planques, labo, Pass, boosters), le compteur affiche ∞. */
+const UNL12 = { ok: false, h: '02b59396753c16e9e0182a9be6fc7979aa89d964d3a250b222a4fcdd76f2682e' };
+const unl12 = () => ON12 && UNL12.ok;
+window.__unl12 = unl12;
+async function unlCheck12() {
+  try {
+    if (!ON12 || !window.BD_CLOUD.net || !(window.crypto && crypto.subtle)) return; const n = window.BD_CLOUD.net(); if (!n || !n.email) return;
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(n.email).trim().toLowerCase()));
+    UNL12.ok = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('') === UNL12.h;
+    if (UNL12.ok) { try { refreshMoney(); hudK = ''; } catch (e) { } }
+  } catch (e) { }
+}
+unlCheck12();
+{ const _pb = payBig9; payBig9 = function (c) { if (unl12()) return true; return _pb(c); }; }
+{ const _bp = buyProduct; buyProduct = function (id, n = 1, mode) { if (!unl12()) return _bp(id, n, mode); const p = PROD[id], cost = p ? prodPrice(p) * n : 0; ECO.money += cost; const r = _bp(id, n, mode); if (!r) ECO.money = Math.max(0, ECO.money - cost); return r; }; }
+{ const _rf = refreshMoney; refreshMoney = function () { _rf(); if (unl12()) { const el = $('moneyv'); if (el && el.textContent !== 'Illimité') el.textContent = 'Illimité'; } }; }
+
+
+// ------------------------------------------------------------------ V12 · deuxième vague d'objets en ligne : machines, produits de culture, déco
+/* Chacun branché sur une vraie mécanique du jeu : automate (tâches du jardinier : lampes 12/12, chauffage, ventilos, plantes
+   mortes), robot de récolte (récolte les mûres en pochons, replante), semoir (sème les pots prêts), station de bouturage
+   (une graine de la plante en croissance toutes les deux heures de jeu, posée sur la station), cave d'affinage (bocaux sur
+   ses étagères : affinage deux fois plus vite, jamais d'humidité), humidificateur industriel, filet SCROG (+ récolte dans la
+   pièce), barre far-red (+ floraison), tapis de germination, terreau vivant, billes d'argile. Les machines ne tournent que
+   chez le propriétaire du monde (l'hôte), comme toute la simulation des plantes. */
+const M13 = (fn) => function () { const { T, mat, box, cyl, add, glow, glass, fin, lathe } = M6, g = new T.Group(); return fn.call(this, { T, mat, box, cyl, add, glow, glass, fin, lathe, g }); };
+MODELS6.auto12 = M13(({ T, mat, box, glow, fin, g }) => {
+  const bk = mat(0x15191a, 0.4, 0.5); box(g, mat(0xe9ecea, 0.5, 0.1), 0.34, 0.44, 0.09, 0, 0, 0.045, 0.012); box(g, bk, 0.26, 0.15, 0.006, 0, 0.08, 0.093, 0.004);
+  const sc = M6.glow(0x42e05f, 0.9); box(g, sc, 0.24, 0.13, 0.004, 0, 0.08, 0.097); for (let i = 0; i < 4; i++) box(g, glow([0x42e05f, 0xffc53d, 0x42e05f, 0x7fe3ff][i], 1.6), 0.018, 0.018, 0.004, -0.09 + i * 0.06, -0.08, 0.093);
+  for (let i = 0; i < 3; i++) box(g, mat(0x2a2f31, 0.6), 0.03, 0.12, 0.03, -0.1 + i * 0.1, -0.27, 0.05);
+  return fin(g, 0.34, 0.1, 0.44, { setOn: (v) => { sc.emissiveIntensity = v ? 0.9 : 0; } });
+});
+MODELS6.robot12 = M13(({ T, mat, box, cyl, glow, fin, g }) => {
+  const bd = mat(0xe8eaea, 0.45, 0.15), dk = mat(0x1d2122, 0.5, 0.6), gr = mat(0x1f9a3d, 0.4, 0.2);
+  box(g, bd, 0.62, 0.32, 0.5, 0, 0.22, 0, 0.04); for (const x of [-0.24, 0.24]) for (const z of [-0.18, 0.18]) cyl(g, dk, 0.06, 0.06, 0.05, x, 0.06, z, 0, 0, PI / 2);
+  box(g, gr, 0.64, 0.04, 0.52, 0, 0.395, 0, 0.01); cyl(g, dk, 0.09, 0.11, 0.12, 0.12, 0.47, 0);
+  const a1 = new T.Group(); a1.position.set(0.12, 0.53, 0); a1.rotation.z = 0.5; g.add(a1); box(a1, bd, 0.08, 0.62, 0.08, 0, 0.31, 0, 0.02); cyl(a1, dk, 0.06, 0.06, 0.1, 0, 0.62, 0, PI / 2);
+  const a2 = new T.Group(); a2.position.set(0, 0.62, 0); a2.rotation.z = -1.6; a1.add(a2); box(a2, bd, 0.06, 0.5, 0.06, 0, 0.25, 0, 0.02); box(a2, dk, 0.12, 0.05, 0.05, 0, 0.52, 0, 0.01); for (const s of [-1, 1]) box(a2, mat(0xb8c0c2, 0.3, 0.9), 0.012, 0.09, 0.03, s * 0.045, 0.58, 0);
+  const em = glow(0x42e05f, 1.8); box(g, em, 0.2, 0.02, 0.004, 0, 0.3, 0.252);
+  return fin(g, 0.66, 0.54, 1.2, { setOn: (v) => { em.emissiveIntensity = v ? 1.8 : 0; } });
+});
+MODELS6.sow12 = M13(({ T, mat, box, cyl, lathe, glow, fin, g }) => {
+  const st = mat(0x9aa3a6, 0.3, 0.85); for (const x of [-0.16, 0.16]) for (const z of [-0.16, 0.16]) cyl(g, st, 0.015, 0.015, 0.7, x, 0.35, z);
+  lathe(g, mat(0x2fa34a, 0.4, 0.1, { side: T.DoubleSide }), [[0.03, 0.62], [0.05, 0.64], [0.24, 0.9], [0.26, 0.92]], 28);
+  box(g, mat(0x1a1d1e, 0.5, 0.4), 0.18, 0.1, 0.12, 0, 0.56, 0, 0.012); cyl(g, st, 0.01, 0.01, 0.2, 0.0, 0.45, 0.0);
+  const em = glow(0xffc53d, 1.4); box(g, em, 0.03, 0.02, 0.004, 0.05, 0.58, 0.061);
+  return fin(g, 0.52, 0.52, 0.92, { setOn: (v) => { em.emissiveIntensity = v ? 1.4 : 0; } });
+});
+MODELS6.clone12 = M13(({ T, mat, box, cyl, add, glass, glow, fin, g }) => {
+  box(g, mat(0x2a2f31, 0.55, 0.3), 0.8, 0.82, 0.5, 0, 0.41, 0, 0.02); box(g, mat(0x1b1f20, 0.6), 0.76, 0.03, 0.46, 0, 0.835, 0);
+  const tray = mat(0x111414, 0.7); box(g, tray, 0.62, 0.05, 0.38, 0, 0.87, 0, 0.006);
+  for (let i = 0; i < 12; i++) { const x = -0.24 + (i % 6) * 0.096, z = -0.1 + Math.floor(i / 6) * 0.2; cyl(g, mat(0x3a2a1c, 0.9), 0.022, 0.02, 0.04, x, 0.91, z); add(g, new T.ConeGeometry(0.03, 0.08, 6), mat(0x3f9a46, 0.7), x, 0.97, z); }
+  const dome = new T.Mesh(new T.SphereGeometry(0.4, 28, 12, 0, PI * 2, 0, PI / 2), glass(0xeaf6ff, 0.22, 0.05)); dome.scale.set(0.82, 0.42, 0.52); dome.position.y = 0.895; g.add(dome);
+  const em = glow(0xff7ad8, 1.6); box(g, em, 0.6, 0.012, 0.03, 0, 1.06, 0); box(g, mat(0x2a2f31, 0.5, 0.5), 0.64, 0.02, 0.05, 0, 1.075, 0);
+  for (const x of [-0.31, 0.31]) cyl(g, mat(0x2a2f31, 0.5, 0.5), 0.008, 0.008, 0.2, x, 0.97, 0);
+  return fin(g, 0.8, 0.5, 1.08, { surfaces: [{ x: 0, y: 0.835, z: 0.17, w: 0.7, d: 0.1 }], setOn: (v) => { em.emissiveIntensity = v ? 1.6 : 0; } });
+});
+MODELS6.cure12 = M13(({ T, mat, box, cyl, glass, glow, fin, g }) => {
+  const w = mat(0x5a3a22, 0.55), dk = mat(0x3a2414, 0.6), H = 1.7, W = 0.9, D = 0.5;
+  box(g, w, W, 0.04, D, 0, 0.02, 0); box(g, w, W, 0.04, D, 0, H - 0.02, 0); for (const s of [-1, 1]) box(g, w, 0.04, H, D, s * (W / 2 - 0.02), H / 2, 0); box(g, dk, W, H, 0.02, 0, H / 2, -D / 2 + 0.01);
+  const lv = [0.36, 0.78, 1.2]; for (const y of lv) box(g, mat(0x6e4a2c, 0.5), W - 0.08, 0.025, D - 0.06, 0, y, 0.01);
+  const door = new T.Group(); door.position.set(-W / 2, H / 2, D / 2); g.add(door); box(door, w, 0.05, H - 0.04, 0.03, 0.025, 0, 0); box(door, w, 0.05, H - 0.04, 0.03, W - 0.025, 0, 0); box(door, w, W, 0.05, 0.03, W / 2, H / 2 - 0.045, 0); box(door, w, W, 0.05, 0.03, W / 2, -H / 2 + 0.045, 0);
+  const gl = new T.Mesh(new T.PlaneGeometry(W - 0.1, H - 0.14), glass(0xdfe8e2, 0.16, 0.05)); gl.position.set(W / 2, 0, 0.004); door.add(gl);
+  box(g, mat(0xd9a93a, 0.3, 1), 0.02, 0.18, 0.02, W / 2 - 0.08, H / 2, D / 2 + 0.03); const hy = glow(0x7fe3ff, 1.2); box(g, mat(0x111414, 0.4), 0.12, 0.07, 0.01, 0, H - 0.12, D / 2 + 0.02); box(g, hy, 0.09, 0.045, 0.004, 0, H - 0.12, D / 2 + 0.027);
+  const strip = glow(0xffd9a0, 1.0); box(g, strip, W - 0.12, 0.01, 0.01, 0, H - 0.06, D / 2 - 0.06);
+  return fin(g, W, D, H, { stand: 1, surfaces: lv.map((y) => ({ x: 0, y: y + 0.013, z: 0.01, w: W - 0.12, d: D - 0.1 })), setOn: (v) => { hy.emissiveIntensity = v ? 1.2 : 0; strip.emissiveIntensity = v ? 1.0 : 0; } });
+});
+MODELS6.humid12 = M13(({ T, mat, cyl, lathe, glow, fin, g }) => {
+  lathe(g, mat(0xf0f2f1, 0.45, 0.05), [[0, 0], [0.2, 0], [0.22, 0.02], [0.22, 0.9], [0.18, 0.98], [0, 0.98]], 32); cyl(g, mat(0x1d2122, 0.5, 0.3), 0.07, 0.07, 0.12, 0, 1.03, 0);
+  cyl(g, mat(0x9fd6ea, 0.2, 0, { transparent: true, opacity: 0.6 }), 0.205, 0.205, 0.4, 0, 0.45, 0, 0, 0, 0, 32, true);
+  const em = glow(0x7fe3ff, 1.4); cyl(g, em, 0.03, 0.03, 0.012, 0.12, 0.85, 0.15);
+  return fin(g, 0.44, 0.44, 1.1, { setOn: (v) => { em.emissiveIntensity = v ? 1.4 : 0; } });
+});
+MODELS6.scrog12 = M13(({ T, mat, box, cyl, fin, g }) => {
+  const st = mat(0x2a2f31, 0.5, 0.7), W = 1.2; for (const x of [-W / 2, W / 2]) for (const z of [-W / 2, W / 2]) cyl(g, st, 0.012, 0.012, 0.5, x, 0.25, z);
+  for (const s of [-1, 1]) { box(g, st, W, 0.02, 0.02, 0, 0.5, s * W / 2); box(g, st, 0.02, 0.02, W, s * W / 2, 0.5, 0); }
+  const nm = mat(0x3fbf6a, 0.7, 0, { transparent: true, opacity: 0.85 }); for (let i = 1; i < 8; i++) { box(g, nm, W, 0.006, 0.006, 0, 0.5, -W / 2 + i * W / 8); box(g, nm, 0.006, 0.006, W, -W / 2 + i * W / 8, 0.5, 0); }
+  return fin(g, W, W, 0.52, {});
+});
+MODELS6.farred12 = function () { return this._hang((b, em) => {
+  const { mat, box, cyl } = M6, bk = mat(0x15191a, 0.4, 0.6); box(b, bk, 1.0, 0.04, 0.06, 0, -0.02, 0, 0.01); box(b, em, 0.94, 0.006, 0.03, 0, -0.043, 0); for (const x of [-0.45, 0.45]) cyl(b, bk, 0.012, 0.012, 0.04, x, 0.01, 0);
+}, { em: 0xff3a3a, ei: 2.4, w: 1.0, d: 0.06, h: 0.05, pts: [[-0.45, 0], [0.45, 0]] }); };
+MODELS6.germmat12 = M13(({ T, mat, box, glow, fin, g }) => {
+  box(g, mat(0x161818, 0.85), 0.52, 0.012, 0.28, 0, 0.006, 0, 0.004); const em = glow(0xff7a2a, 0.9); for (let i = 0; i < 5; i++) box(g, em, 0.46, 0.002, 0.008, 0, 0.0125, -0.1 + i * 0.05);
+  box(g, mat(0x2a2f31, 0.5, 0.4), 0.09, 0.03, 0.06, 0.3, 0.015, 0.08, 0.006); box(g, glow(0x42e05f, 1.5), 0.012, 0.006, 0.003, 0.3, 0.031, 0.08);
+  return fin(g, 0.62, 0.3, 0.035, { stand: 1, surfaces: [{ x: 0, y: 0.013, z: 0, w: 0.5, d: 0.26 }], setOn: (v) => { em.emissiveIntensity = v ? 0.9 : 0; } });
+});
+MODELS6.telescope12 = M13(({ T, mat, cyl, add, fin, g }) => {
+  const br = mat(0xc9982e, 0.3, 1), bk = mat(0x15191a, 0.4, 0.5); for (let i = 0; i < 3; i++) { const a = i * TAU / 3; cyl(g, mat(0x5a3a22, 0.5), 0.015, 0.012, 1.25, Math.cos(a) * 0.22, 0.6, Math.sin(a) * 0.22, Math.sin(a) * 0.36, 0, -Math.cos(a) * 0.36); }
+  const tb = new T.Group(); tb.position.set(0, 1.22, 0); tb.rotation.set(0, 0.6, 0.55); g.add(tb); cyl(tb, br, 0.06, 0.045, 0.9, 0, 0, 0, 0, 0, PI / 2); cyl(tb, bk, 0.065, 0.065, 0.06, 0.42, 0, 0, 0, 0, PI / 2); cyl(tb, bk, 0.025, 0.025, 0.08, -0.47, 0, 0, 0, 0, PI / 2);
+  add(g, new T.SphereGeometry(0.04, 16, 12), bk, 0, 1.2, 0);
+  return fin(g, 0.6, 0.6, 1.5, {});
+});
+MODELS6.jukebox12 = M13(({ T, mat, box, cyl, glow, fin, g }) => {
+  const w = mat(0x6a1a1a, 0.35, 0.1), ch = mat(0xd8dde0, 0.2, 0.95); box(g, w, 0.8, 1.2, 0.5, 0, 0.6, 0, 0.04);
+  const top = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 0.5, 32, 1, false, 0, PI), w); top.rotation.set(PI / 2, 0, PI / 2); top.position.set(0, 1.2, 0); g.add(top);
+  const em = glow(0xffb43a, 1.8); const arc = new T.Mesh(new T.TorusGeometry(0.33, 0.025, 8, 40, PI), em); arc.position.set(0, 1.2, 0.255); g.add(arc);
+  box(g, glow(0x7fe3ff, 1.2), 0.5, 0.3, 0.01, 0, 0.95, 0.255); box(g, ch, 0.6, 0.04, 0.02, 0, 0.7, 0.26); for (let i = 0; i < 6; i++) box(g, mat(0x111111, 0.6), 0.08, 0.3, 0.006, -0.25 + i * 0.1, 0.35, 0.256);
+  return fin(g, 0.8, 0.5, 1.6, { setOn: (v) => { em.emissiveIntensity = v ? 1.8 : 0.2; } });
+});
+MODELS6.hammock12 = M13(({ T, mat, box, cyl, fin, g }) => {
+  const st = mat(0x2a2f31, 0.5, 0.7); for (const x of [-1.05, 1.05]) { cyl(g, st, 0.02, 0.02, 1.25, x, 0.6, -0.25, 0.4, 0, 0); cyl(g, st, 0.02, 0.02, 1.25, x, 0.6, 0.25, -0.4, 0, 0); } box(g, st, 2.3, 0.03, 0.06, 0, 0.02, 0);
+  const cl = mat(0xe0b060, 0.85, 0, { side: T.DoubleSide }); const curve = new T.QuadraticBezierCurve3(new T.Vector3(-1.0, 1.15, 0), new T.Vector3(0, 0.25, 0), new T.Vector3(1.0, 1.15, 0));
+  const pts = curve.getPoints(16); for (let i = 0; i < 16; i++) { const a = pts[i], b = pts[i + 1], geo = new T.PlaneGeometry(a.distanceTo(b) + 0.01, 0.8); geo.rotateX(-PI / 2); const m = new T.Mesh(geo, cl); m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, 0); m.rotation.z = Math.atan2(b.y - a.y, b.x - a.x); g.add(m); }
+  return fin(g, 2.3, 0.8, 1.3, {});
+});
+const ITEMS13 = ['rail12', 'auto12', 'robot12', 'sow12', 'clone12', 'cure12', 'humid12', 'scrog12', 'farred12', 'germmat12', 'soil_live12', 'soil_clay12', 'telescope12', 'jukebox12', 'hammock12'];
+if (ON12) {
+  const B = (id, cat, name, price, place, desc, spec, o) => PRODUCTS.push(Object.assign(_b6(id, cat, name, price, place, id, desc, spec, o || {}), { on12: 1 }));
+  POT_L.rail12 = 14; POT_BONUS.rail12 = 1.1;
+  PRODUCTS.push({ id: 'rail12', cat: 'pots', name: 'Jardinière de garde-corps 14 L', price: 95, isNew: 1, rar: 1, place: 'floor', item: ['rail12'], liters: 14, on12: 1, desc: 'Une jardinière carrée qui ne se pose que sur un garde-corps : terrasse du Sommet de la Tour Eiffel, balcons. La plante pousse au soleil, au-dessus du vide.', spec: ['14 L', 'Uniquement sur un garde-corps', 'Plein soleil le jour'] });
+  B('auto12', 'controle', 'Automate de culture', 650, 'wall', 'Un boîtier au mur qui fait le boulot du jardinier : passe les lampes en 12/12 au bon moment, règle chauffage et clim, allume les extracteurs, enlève les plantes mortes.', ['Lampes, climat, extracteurs : tout seul', 'Pour toute la planque', 'Ne verse ni eau ni engrais'], { rar: 2, sw: 1 });
+  B('robot12', 'controle', 'Robot de récolte', 6000, 'floor', 'Un bras articulé sur roulettes. Il coupe les plantes mûres, met la récolte en pochons dans ta planque et replante s’il trouve des graines.', ['Récolte les mûres (2 à la fois)', 'Directement en pochons, 3 % de perte', 'Replante dans les pots prêts'], { rar: 3, sw: 1 });
+  B('sow12', 'controle', 'Semoir automatique', 420, 'floor', 'Une trémie et un moteur. Il sème une graine dans chaque pot rempli et vide de la planque, et l’arrose.', ['Sème les pots prêts', 'Prend les graines posées dans la planque', 'Arrose et nourrit au semis'], { rar: 1, sw: 1 });
+  B('clone12', 'controle', 'Station de bouturage', 1400, 'floor', 'Un dôme humide sous une rampe de LED. Toutes les deux heures, il tire une bouture d’une plante en croissance de la planque : une graine de la même variété, posée sur la station.', ['Une graine toutes les 2 h de jeu', 'Même variété que la plante', 'Jusqu’à 6 graines en attente'], { rar: 2, sw: 1, stand: 1 });
+  B('cure12', 'sechage', 'Cave d’affinage', 900, 'floor', 'Une armoire vitrée régulée. Les bocaux posés sur ses étagères s’affinent deux fois plus vite, sans jamais prendre l’humidité.', ['Affinage ×2', 'Humidité tenue à 30 %', '3 étagères de bocaux'], { rar: 2, sw: 1, stand: 1 });
+  B('humid12', 'climat', 'Humidificateur industriel', 240, 'floor', 'Un brumisateur sérieux, pas une soucoupe de salle de bain. Remonte l’humidité de toute la pièce.', ['+27 % d’humidité dans une pièce', '+36 % dans une tente'], { rar: 1, sw: 1, humid: 1.8 });
+  B('scrog12', 'outils', 'Filet SCROG 120 × 120', 45, 'floor', 'Un cadre et un filet tendu à 50 cm. Les branches s’étalent dessous, toutes les têtes prennent la lumière.', ['+6 % de récolte dans la pièce', 'Un seul compte vraiment'], { rar: 0, yieldA: 0.06 });
+  B('farred12', 'eclairage', 'Barre far-red 730 nm', 380, 'hang', 'Une barre de LED rouge profond. Les plantes croient que la nuit tombe plus tôt et fleurissent plus vite.', ['+10 % de floraison dans la pièce', 'S’accroche comme une lampe'], { rar: 2, sw: 1, flowerA: 0.1 });
+  B('germmat12', 'outils', 'Tapis de germination chauffant', 39, 'floor', 'Un tapis tiède à 26 °C. Les graines sortent en deux fois moins de temps.', ['Germination +60 % dans la pièce', 'Se pose au sol ou sur une étagère'], { rar: 0, sw: 1, germA: 0.6, stand: 1 });
+  B('telescope12', 'deco', 'Lunette astronomique en laiton', 1800, 'floor', 'Pour regarder les étoiles. Ou les fenêtres d’en face.', ['Style +5'], { rar: 2, style: 5 });
+  B('jukebox12', 'deco', 'Juke-box des années 50', 2400, 'floor', 'Chromes, néons, et trois disques de Dalida que personne n’a jamais retirés.', ['Style +6'], { rar: 3, style: 6, sw: 1 });
+  B('hammock12', 'deco', 'Hamac sur pied', 520, 'floor', 'Toile de coton, cadre acier. Le meilleur poste d’observation de la planque.', ['Style +3'], { rar: 1, style: 3 });
+  /* substrats */
+  SOILS.live12 = { name: 'Terreau vivant', nut: 1.3, grow: 1.05 }; SOILS.clay12 = { name: 'Billes d’argile', nut: 0, grow: 1.22 }; SOIL_PROD.live12 = 'soil_live12'; SOIL_PROD.clay12 = 'soil_clay12';
+  PRODUCTS.push({ id: 'soil_live12', cat: 'substrats', name: 'Terreau vivant 50 L', price: 34, isNew: 1, rar: 1, on12: 1, use: { k: 'soil', soil: 'live12', L: 50 }, desc: 'Compost, vers, champignons : un sol qui nourrit tout seul pendant longtemps.', spec: ['50 L', 'Très riche : presque pas d’engrais au début', '+5 % de croissance'], bag: { label: 'TERREAU VIVANT', color: '#4a3220', liters: 50, bag: 'soil', bullets: ['Vers et mycorhizes', 'Nourrit 4 semaines', 'Bio, ça sent la forêt'] } });
+  PRODUCTS.push({ id: 'soil_clay12', cat: 'substrats', name: 'Billes d’argile 50 L', price: 29, isNew: 1, rar: 1, on12: 1, use: { k: 'soil', soil: 'clay12', L: 50 }, desc: 'Le substrat des pros de l’hydro : rien à manger dedans, tout passe par l’engrais, et ça pousse vite.', spec: ['50 L', 'Aucun engrais dedans : à nourrir', '+22 % de croissance'], bag: { label: 'BILLES D’ARGILE', color: '#a8582c', liters: 50, bag: 'soil', bullets: ['Hydroculture', 'Racines aérées', 'Réutilisables'] } });
+  for (const id of ITEMS13) { const p = PRODUCTS.find((q) => q.id === id); if (p) PROD[id] = p; }
+}
+/* aura de récolte et de germination (comme growA/flowerA) : 1er objet ×1, 2e ×0,4, les autres rien */
+{ const _ua = updateAura; updateAura = function () { _ua(); for (const rt of ITEMS3.values()) { const r = rt.rec, P = PROD[r.id]; if (!P || r.on === false || !(P.yieldA || P.germA)) continue; const a = AURA[r.prop] || (AURA[r.prop] = { grow: 0, flower: 0, qual: 0, seen: {} }), key = 'y:' + r.id, n = (a.seen[key] = (a.seen[key] || 0) + 1), k = n === 1 ? 1 : n === 2 ? 0.4 : 0; a.yield = (a.yield || 0) + (P.yieldA || 0) * k; a.germ = (a.germ || 0) + (P.germA || 0) * k; } }; }
+/* les machines : chez le propriétaire du monde seulement */
+const MT13 = { a: 0, r: 0, s: 0, c: 0 };
+function mach13Tick(dt) {
+  if (!ON12 || (MP11.on && MPW11.own)) return; MT13.a += dt; MT13.r += dt; MT13.s += dt; MT13.c += dt;
+  const live = (id) => [...ITEMS3.values()].filter((rt) => rt.rec.id === id && rt.rec.on !== false && rt.rec.prop);
+  if (MT13.a > 6) { MT13.a = 0; const seen = new Set(); for (const rt of live('auto12')) { const pid = rt.rec.prop; if (seen.has(pid)) continue; seen.add(pid); for (const t of growTasks(pid, 3)) if (['lamp', 'heat', 'on', 'dead'].includes(t.k)) growDo(t, null); } }
+  if (MT13.r > 25) { MT13.r = 0; const seen = new Set(); for (const rt of live('robot12')) { const pid = rt.rec.prop; if (seen.has(pid)) continue; seen.add(pid); try { trimWork({ prop: pid, t: 3, made: 0, name: 'Le robot', id: 'r12' }); } catch (e) { console.warn('[robot]', e); } } }
+  if (MT13.s > 15) { MT13.s = 0; const seen = new Set(); for (const rt of live('sow12')) { const pid = rt.rec.prop; if (seen.has(pid)) continue; seen.add(pid); const pot = propItems(pid).find((q) => q.rec.pot && !q.rec.plant && (q.rec.pot.fill || 0) >= 0.85); if (pot && reseed7(pid, pot)) floatMsg('Le semoir a semé une graine'); } }
+  if (MT13.c > 3) { MT13.c = 0; for (const rt of live('clone12')) { const r = rt.rec; if (GROW.min - (r.cT || 0) < 120) continue; const src = propItems(r.prop).find((q) => q.rec.plant && !q.rec.plant.dead && q.rec.plant.germ >= 1 && !(q.rec.plant.flower > 0)); if (!src) continue; const on = GROW.loose.filter((L) => L.parent === r.uid); if (on.length >= 6) continue;
+      r.cT = GROW.min; const i = on.length, lx = -0.3 + (i % 6) * 0.12, c = Math.cos(r.rot || 0), s = Math.sin(r.rot || 0), L = { uid: newUid(), it: { k: 'seeds', strain: src.rec.plant.strain, n: 1 }, x: r.x + lx * c + 0.17 * s, y: r.y + 0.84, z: r.z - lx * s + 0.17 * c, rot: r.rot || 0, prop: r.prop, parent: r.uid }; GROW.loose.push(L); spawnLoose(L); } }
+}
+
+
+// ===================================================================== V12 · L'ASCENSEUR DE LA TOUR EIFFEL (en ligne)
+/* Le vrai trajet : une cabine vitrée monte en diagonale dans le pilier nord-ouest jusqu'au 2e étage (116 m), glisse jusqu'au
+   fût central, puis monte à la verticale jusqu'au sommet (276 m), où se trouvent la terrasse panoramique et l'appartement.
+   5 € le trajet, dans un sens comme dans l'autre, même pour le propriétaire de l'appartement. Pendant le trajet on regarde
+   où l'on veut (souris) ; Paris rapetisse sous la cabine. Ta bande voit la cabine monter avec toi dedans. */
+const ELV12 = { on: false, t: 0, dur: 0, path: null, dir: 1, cab: null, busy: false, LEG: [-1, -1], TOP: 276.82, SHAFT: null };
+const elvShaft12 = () => ELV12.SHAFT || [TOWER.x + 7.05, TOWER.z];
+const elvLeg12 = (y) => (towerIn(y) + towerW(y)) / 2;
+function elvPath12() {
+  const T = TOWER, sx = ELV12.LEG[0], sz = ELV12.LEG[1], P = [];
+  for (let i = 0; i <= 24; i++) { const y = 0.3 + (116 - 0.3) * (i / 24), c = elvLeg12(Math.min(115.5, y)) * 0.86; P.push([T.x + sx * c, y, T.z + sz * c]); }
+  const c2 = elvLeg12(115.5) * 0.86, [hx, hz] = elvShaft12(); P.push([T.x + sx * c2 * 0.5, 116.4, T.z + sz * c2 * 0.5]); P.push([hx, 116.6, hz]);
+  for (let i = 1; i <= 16; i++) P.push([hx, 116.6 + (ELV12.TOP - 116.6) * (i / 16), hz]);
+  return P;
+}
+/* longueur cumulée : vitesse constante, départ et arrivée en douceur */
+function elvAt12(P, k) {
+  if (!P.L) { P.L = [0]; for (let i = 1; i < P.length; i++) P.L.push(P.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2])); }
+  const tot = P.L[P.L.length - 1], e = k < 0.08 ? (k / 0.08) ** 2 * 0.04 : k > 0.92 ? 1 - ((1 - k) / 0.08) ** 2 * 0.04 : 0.04 + (k - 0.08) / 0.84 * 0.92, d = clamp(e, 0, 1) * tot;
+  let i = 1; while (i < P.length - 1 && P.L[i] < d) i++; const a = P[i - 1], b = P[i], f = clamp((d - P.L[i - 1]) / Math.max(1e-6, P.L[i] - P.L[i - 1]), 0, 1);
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+/* la cabine : plancher, montants d'acier, vitres, plafonnier (sa seule lumière) */
+function elvCabin12() {
+  const { T, mat, box, glass, glow } = M6, g = new T.Group(), st = mat(0x3a4044, 0.45, 0.75);
+  const X = 0.62, Z = 0.8; box(g, mat(0x2a2d2e, 0.7, 0.3), 2 * X, 0.1, 2 * Z, 0, -0.05, 0, 0.01); box(g, st, 2 * X, 0.08, 2 * Z, 0, 2.5, 0, 0.01);
+  for (const x of [-X, X]) for (const z of [-Z, Z]) box(g, st, 0.05, 2.5, 0.05, x, 1.25, z);
+  for (const [w, d, x, z] of [[2 * X - 0.06, 0.02, 0, -Z], [2 * X - 0.06, 0.02, 0, Z], [0.02, 2 * Z - 0.06, -X, 0], [0.02, 2 * Z - 0.06, X, 0]]) { const m = new T.Mesh(new T.BoxGeometry(w, 2.38, d), glass(0xdceef2, 0.16, 0.04)); m.position.set(x, 1.25, z); g.add(m); }
+  for (const [w, d, x, z] of [[2 * X, 0.03, 0, -Z + 0.01], [2 * X, 0.03, 0, Z - 0.01], [0.03, 2 * Z, -X + 0.01, 0], [0.03, 2 * Z, X - 0.01, 0]]) box(g, st, w, 0.05, d, x, 1.05, z);
+  box(g, glow(0xfff4e0, 1.6), 0.8, 0.01, 0.5, 0, 2.455, 0);
+  g.traverse((o) => { o.castShadow = false; o.receiveShadow = false; }); g.userData.rxKeep = 1; g.userData.noFz9 = 1; return g;
+}
+async function elvGo12(up) {
+  if (ELV12.on || ELV12.busy || !ON12) return; if (!payBig9(5)) { sfxV3('deny'); toast('Le trajet coûte 5 €'); return; }
+  ELV12.busy = true; refreshMoney(); floatMsg(`Ascenseur · <span class="g">− 5 €</span> · ${up ? 'direction le sommet' : 'retour au sol'}`); try { sfxV3('buy'); } catch (e) { }
+  const P = elvPath12(); if (!up) P.reverse(); P.L = null;
+  await black7(0.35, 0.15);
+  if (!ELV12.cab) { ELV12.cab = elvCabin12(); } scene.add(ELV12.cab);
+  Object.assign(ELV12, { on: true, t: 0, dur: up ? 26 : 22, path: P, dir: up ? 1 : -1 }); elvStep12(0); fadeTo(0, 0.6); ELV12.busy = false;
+}
+function elvStep12(dt) {
+  const E = ELV12; E.t += dt; const k = clamp(E.t / E.dur, 0, 1), p = elvAt12(E.path, k);
+  E.cab.position.set(p[0], p[1], p[2]); E.cab.updateMatrixWorld(true);
+  PL.pos.set(p[0], p[1], p[2]); PL.vel.set(0, 0, 0); PL.onGround = true; PL.camY = p[1] + 1.68; PL.safe.copy(PL.pos);
+  camera.position.set(p[0], PL.camY, p[2]); camera.rotation.set(PL.pitch, PL.yaw, 0);
+  if (k >= 1) elvEnd12();
+}
+async function elvEnd12() {
+  const up = ELV12.dir > 0; ELV12.on = false; await black7(0.3, 0.1); scene.remove(ELV12.cab);
+  const T = TOWER; if (up) { const [hx, hz] = elvShaft12(); placeAt(hx, ELV12.TOP + 0.05, hz, 0); } else { const c = 34.5; placeAt(T.x + ELV12.LEG[0] * c + 1.6, 0.05, T.z + ELV12.LEG[1] * c + 1.6, Math.atan2(ELV12.LEG[0], ELV12.LEG[1])); }
+  updateInside(1); updateLOD(); updateShadow(true); fadeTo(0, 0.6); if (up) floatMsg('Le sommet · <span class="g">276 m</span> au-dessus de Paris');
+}
+{ const _up = updatePlayer; updatePlayer = function (dt) { if (ELV12.on) { elvStep12(dt); return; } return _up(dt); }; }
+/* les cabines de ta bande : quand son état dit « en ascenseur », on dessine sa cabine autour de lui */
+{ const _au = Av11.prototype.update; Av11.prototype.update = function (dt) { _au.call(this, dt); const on = !!(this.S && (this.S.f & 512) && this.g && this.g.visible); if (on && !this.cab) { this.cab = elvCabin12(); scene.add(this.cab); } if (this.cab) { this.cab.visible = on; if (on) this.cab.position.copy(this.pos); } }; }
+{ const _ad = Av11.prototype.dispose; Av11.prototype.dispose = function () { if (this.cab) { scene.remove(this.cab); this.cab = null; } return _ad.call(this); }; }
+/* les guichets : au pied du pilier, et au sommet */
+function elvKiosks12() {
+  if (!ON12 || ELV12.k) return; ELV12.k = 1; const T = TOWER, { mat, box, glass, glow } = M6, c = 34.5, sx = ELV12.LEG[0], sz = ELV12.LEG[1];
+  const g = new THREE.Group(); g.position.set(T.x + sx * c, 0, T.z + sz * c); g.rotation.y = Math.atan2(-sx, -sz); g.userData.rxKeep = 1; scene.add(g);
+  const st = mat(0x3a4044, 0.45, 0.75); box(g, mat(0x1d2122, 0.6, 0.3), 3.2, 0.12, 2.6, 0, 0.06, 0, 0.01); for (const x of [-1.55, 1.55]) box(g, st, 0.1, 2.9, 0.1, x, 1.45, 1.25); box(g, st, 3.2, 0.12, 0.12, 0, 2.95, 1.25);
+  box(g, mat(0x5a3a22, 0.6, 0.1), 1.0, 1.05, 0.5, -1.0, 0.55, 1.0, 0.02);
+  const sign = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: 0xffffff, emissiveIntensity: 1.2, emissiveMap: M6.tex('elv12s', 512, 128, (cx, w, h) => { cx.fillStyle = '#0d1a12'; cx.fillRect(0, 0, w, h); cx.fillStyle = '#e8f6ee'; cx.font = '400 54px Bungee, Impact'; cx.textAlign = 'center'; cx.fillText('ASCENSEUR', w / 2, 62); cx.fillStyle = '#42e05f'; cx.font = '700 34px Rubik'; cx.fillText('Sommet · 5 €', w / 2, 108); }) });
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), sign); sm.position.set(0, 3.3, 1.26); g.add(sm); box(g, st, 2.0, 0.56, 0.06, 0, 3.3, 1.22);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+  const w = (lx, lz) => { const a = g.rotation.y; return [g.position.x + lx * Math.cos(a) + lz * Math.sin(a), g.position.z - lx * Math.sin(a) + lz * Math.cos(a)]; };
+  const [kx, kz] = w(0.5, 1.2); INTER.push({ x: kx, y: 1.2, z: kz, r: 0.9, kind: 'x7', open: false, parts: [], cols: [], elv12: 1, ui: () => (ELV12.on || SET7.on ? null : { title: 'Ascenseur de la Tour', sub: 'Le sommet, 276 m · <span class="price">5 €</span>' + (ECO.owned.eiffel12 ? ' · chez toi en haut' : ''), acts: [act('E', 'Monter · 5 €', () => elvGo12(true))] }) });
+  const [hx, hz] = elvShaft12(); INTER.push({ x: hx, y: ELV12.TOP + 1.2, z: hz + 0.9, r: 0.8, kind: 'x7', open: false, parts: [], cols: [], elv12: 1, ui: () => (ELV12.on || SET7.on ? null : { title: 'Ascenseur', sub: 'Retour au sol · <span class="price">5 €</span>', acts: [act('E', 'Descendre · 5 €', () => elvGo12(false))] }) });
+}
+
+
+// ===================================================================== V12 · NOUVELLES PLANQUES EN LIGNE
+/* Trois planques de culture qui n'existent qu'en ligne :
+   · le Sommet de la Tour Eiffel : un appartement dans la cabine du 3e étage (276 m), baies vitrées sur tout Paris, terrasse
+     panoramique avec garde-corps (où se posent les jardinières de garde-corps). On y monte par l'ascenseur (5 € le trajet).
+   · la Maison du jardinier (Villa des Lilas) : une maison et son jardin en plein soleil, où l'on cultive dehors.
+   · la Péniche de la Tour : une deuxième péniche, amarrée au quai bas face à la Tour Eiffel.
+   La terrasse et le jardin sont des zones « ouvertes » de la planque : le soleil y fait pousser les plantes le jour. */
+const OPEN12 = [], RAIL12 = [], WIN12 = [];
+const openAt12 = (x, y, z) => OPEN12.find((o) => x >= o.x0 && x <= o.x1 && z >= o.z0 && z <= o.z1 && y >= o.y0 && y <= o.y1) || null;
+window.__open12 = (rec) => !!(ON12 && rec && OPEN12.length && openAt12(rec.x, rec.y + 0.3, rec.z));   /* dehors : le vent souffle (plus d'air stagnant) */
+if (ON12) {
+  SALE_HOUSES[2] = { id: 'jardin12', name: 'Maison du jardinier', price: 690000, extra: 'grand jardin en plein soleil, on y cultive dehors' };
+  PROP_CLIM.eiffel12 = [15, 55, 3]; INTCH.add('eiffel12');
+}
+/* la maison du jardinier crée ses fenêtres au milieu de la ville : on les range à la fin (les fenêtres déjà occupées des
+   anciennes parties gardent leur numéro) */
+{ const _hs = house; house = function (o) { const n0 = WINDOWS.length, r = _hs(o); if (ON12 && o && o.k === 2 && SALE_HOUSES[2] && SALE_HOUSES[2].id === 'jardin12' && o.villa12 !== 0) { WIN12.push(...WINDOWS.splice(n0)); } return r; }; }
+/* le cabinet opaque du 3e étage disparaît : à la place, l'appartement vitré */
+function stripCabin12() {
+  const T = TOWER; if (!EIFFEL || !EIFFEL.children[0]) return;
+  for (const m of EIFFEL.children[0].children) {
+    const g = m.geometry; if (!g || !g.index || !g.attributes.position) continue; const P = g.attributes.position.array, I = g.index.array, k = [];
+    const ins = (i) => Math.abs(P[3 * i] - T.x) <= 6.62 && Math.abs(P[3 * i + 2] - T.z) <= 6.62 && P[3 * i + 1] >= 276.79 && P[3 * i + 1] <= 282.51;
+    for (let t = 0; t < I.length; t += 3) if (!(ins(I[t]) && ins(I[t + 1]) && ins(I[t + 2]))) k.push(I[t], I[t + 1], I[t + 2]);
+    if (k.length !== I.length) g.setIndex(k);
+  }
+}
+function eiffelTop12() {
+  const T = TOWER, Y = 276.82, C = 282.45, h = 6.45, W = 2 * h, ID = 'eiffel12';
+  const A = [T.x - h, T.z + h], B = [T.x + h, T.z + h], Cc = [T.x + h, T.z - h], D = [T.x - h, T.z - h];
+  const S = [frame(...A, ...B), frame(...B, ...Cc), frame(...Cc, ...D), frame(...D, ...A)];
+  const win = [[0.8, 5.4], [7.5, 12.1]].map(([a, b]) => ({ a, b, ya: Y + 0.45, yb: Y + 2.9, win: true }));
+  const door = { a: h - 0.5, b: h + 0.5, ya: Y, yb: Y + 2.2 };
+  S.forEach((G, k) => {
+    const hs = k === 2 ? [win[0], door, win[1]] : win;
+    at(T.x, T.z); lod(3); layer(L.METAL); colHex('#4f4236');
+    wallHoles(G, 0, W, Y, C + 0.05, hs.map((q) => ({ ua: q.a, ub: q.b, ya: q.ya, yb: q.yb })));
+    for (const q of win) glassWin(G, q.a, q.b, q.ya, q.yb, -0.05, { metal: true, nx: 2, ny: 0 });
+    atInt(ID); lod(1); iwall(G, 'front', 0, W, -0.1, Y, C, hs, { lay: L.WALLW, col: WALL_C, plinth: true, rev: 0.1 });
+  });
+  atInt(ID); lod(1); layer(L.PARQUET); color(PARQ_C); hquad(S[0], 0, W, -W, 0, Y, true);
+  layer(L.WALLW); color(CEIL_C); hquad(S[0], 0, W, -W, 0, C, false);
+  colLevel(S[0], W, W, Y - 0.5, C, [[0.1, W - 0.1, -W + 0.1, -0.1], [h - 0.5, h + 0.5, -W, -W + 0.1]]);
+  colF(S[0], 0, W, -W, 0, Y - 0.8, Y); colF(S[0], 0, W, -W, 0, C, C + 0.3); colF(S[0], h - 0.5, h + 0.5, -W, -W + 0.1, Y + 2.2, C);
+  /* terrasse et garde-corps (rebord de 30 cm : les jardinières s'y posent) */
+  colAABB(T.x - 8.6, T.z - 8.6, T.x + 8.6, T.z + 8.6, 275.9, 276.8);
+  const RY = 277.92;
+  for (const [a, b, c, d] of [[-7.95, -7.95, 7.95, -7.55], [-7.95, 7.55, 7.95, 7.95], [-7.95, -7.55, -7.55, 7.55], [7.55, -7.55, 7.95, 7.55]]) { colAABB(T.x + a, T.z + b, T.x + c, T.z + d, 276.8, RY); RAIL12.push({ x0: T.x + a, z0: T.z + b, x1: T.x + c, z1: T.z + d, y: RY }); }
+  const N = S[2], pd = dyn({ type: 'hinge', F: N, u: h - 0.48, d: -0.06, y: Y, proto: protoLeafDoor(0.96, 2.15, 0.05, AT.pdoor, FRAME_C, false, { knobY: 1.0 }), sign: 1, maxA: 1.6, dur: 0.85 });
+  const pc = fpt(N, h, -0.06);
+  inter({ x: pc[0], y: Y + 1.1, z: pc[1], r: 0.75, kind: 'door', what: 'la porte', prop: ID, parts: [pd], cols: [colFd(N, h - 0.5, h + 0.5, -0.11, -0.01, Y, Y + 2.2)] });
+  salePanel(ID, N, h + 1.3, 0.02, Y + 1.2, 1.0, 0.5);
+  addProp({ id: ID, kind: 'Appartement', name: 'Sommet de la Tour Eiffel', price: 2600000, area: 160, desc: 'Vue à 360° sur Paris · 276 m · ascenseur 5 € le trajet', x: T.x + 14, z: T.z, entry: { x: T.x, z: T.z }, vols: [{ F: S[0], r: [0.1, W - 0.1, -W + 0.1, -0.1], y0: Y - 0.3, y1: C - 0.15 }] });
+  OPEN12.push({ id: ID, x0: T.x - 7.95, x1: T.x + 7.95, z0: T.z - 7.95, z1: T.z + 7.95, y0: Y - 0.4, y1: Y + 3.2, sun: 1 });
+  /* le garde-corps visible : lisse en bois sur poteaux d'acier, barreaux */
+  const { mat, box } = M6, g = new THREE.Group(); g.userData.rxKeep = 1; scene.add(g); const st = mat(0x6a5444, 0.55, 0.6), wd = mat(0x7a5a3a, 0.6);
+  for (const s of [-1, 1]) { box(g, wd, 15.9, 0.06, 0.4, T.x, RY - 0.03, T.z + s * 7.75); box(g, wd, 0.4, 0.06, 15.1, T.x + s * 7.75, RY - 0.03, T.z); }
+  for (let i = 0; i <= 26; i++) { const u = -7.8 + i * 0.6; for (const s of [-1, 1]) { box(g, st, 0.03, 1.08, 0.03, T.x + u, 276.8 + 0.54, T.z + s * 7.88); box(g, st, 0.03, 1.08, 0.03, T.x + s * 7.88, 276.8 + 0.54, T.z + u); } }
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
+  ELV12.SHAFT = [T.x + 7.05, T.z];
+}
+/* la péniche de la Tour : même bateau que la péniche habitable, amarré au quai bas face à la Tour */
+function boat12() {
+  const keep = PROP_BY_ID.peniche, nD = DYN.length, nI = INTER.length, nP = PROPS.length;
+  salePeniche(-215, -218.15, 30); if (PROPS.length === nP) return;
+  const p = PROPS[PROPS.length - 1]; p.id = 'peniche12'; p.name = 'Péniche de la Tour'; p.price = 240000; p.desc = 'Amarrée face à la Tour Eiffel · cale aménagée'; PROP_BY_ID[p.id] = p; if (keep) PROP_BY_ID.peniche = keep;
+  for (const o of DYN.slice(nD)) if (o.prop === 'peniche') o.prop = p.id; for (const it of INTER.slice(nI)) if (it.prop === 'peniche') it.prop = p.id;
+  PROP_CLIM.peniche12 = PROP_CLIM.peniche;
+}
+/* le jardin de la Maison du jardinier : zone ouverte en plein soleil */
+function garden12() { const p = PROP_BY_ID.jardin12; if (!p) return; OPEN12.push({ id: 'jardin12', x0: 142.4, x1: 159.3, z0: 213.5, z1: 228.5, y0: -0.6, y1: 4, sun: 1 }); }
+{ const _lm = genLandmarks; genLandmarks = function (s) { _lm(s); if (!ON12) return; try { stripCabin12(); eiffelTop12(); } catch (e) { console.warn('[sommet]', e); } try { boat12(); } catch (e) { console.warn('[péniche]', e); } try { garden12(); } catch (e) { console.warn('[jardin]', e); } if (WIN12.length) WINDOWS.push(...WIN12.splice(0)); }; }
+/* les zones ouvertes font partie de la planque (poser des objets, y être « chez soi ») ; ajoutées après l'éclairage des pièces */
+{ const _ri = rxInit; rxInit = function () { _ri(); for (const o of OPEN12) { const P = PROP_BY_ID[o.id]; if (P && !P.vols.some((v) => v.open12)) P.vols.push({ F: frame(0, 0, 1, 0), r: [o.x0, o.x1, o.z0, o.z1], y0: o.y0, y1: o.y1, open12: 1 }); } }; }
+{ const _rr = rxInitRooms; rxInitRooms = function () { _rr(); for (const r of RXR.rooms) if (r.y0 > 90) r.ign = 1e4; }; }
+/* le soleil fait pousser dehors (terrasse, jardin) : le jour, selon la météo ; floraison naturelle (jours courts) */
+{ const _la = lightAt; lightAt = function (rt) { const o = _la(rt); const r = rt.rec; if (!ON12 || !openAt12(r.x, r.y + 0.3, r.z)) return o; const hr = hourNow(); if (hr >= 7 && hr < 20) { const k = Math.sin(clamp((hr - 7) / 13, 0, 1) * PI) * (1 - 0.55 * (GFX8.skyK || 0)); o.ppfd += 780 * k; o.lamps++; o.any = true; o.cyc = o.cyc || '12/12'; o.short = true; } return o; }; }
+/* les jardinières de garde-corps : seulement sur un garde-corps ; et rien d'autre ne s'y pose */
+const onRail12 = (x, z, y) => RAIL12.some((R) => x >= R.x0 - 0.02 && x <= R.x1 + 0.02 && z >= R.z0 - 0.02 && z <= R.z1 + 0.02 && Math.abs(y - R.y) < 0.12);
+{ const _vp = validatePose; validatePose = function (id, pose) { const err = _vp(id, pose); if (!pose || !ON12) return err; const on = onRail12(pose.x, pose.z, pose.y); if (id === 'rail12') return err || (on ? err : 'Elle s’accroche seulement sur un garde-corps'); if (on && !err) return 'Le garde-corps, c’est pour les jardinières'; return err; }; }
 
 // ------------------------------------------------------------------ branchements dans le jeu
 TABS6.splice(Math.max(0, TABS6.findIndex((t) => t[0] === 'keys')), 0, ['band', 'Bande', 'shake']);
