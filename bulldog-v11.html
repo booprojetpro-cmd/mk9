@@ -4459,7 +4459,7 @@ let EIFFEL = null;
 function genEiffel(scene) {
   const T = TOWER;
   const beams = [];
-  const BM = (a, b, w, d = w) => beams.push([a, b, w, d]);
+  const BM = (a, b, w, d = w, x) => beams.push([a, b, w, d, x]); const ON = !!TOWER.on12;
   const P = (x, y, z) => [T.x + x, y, T.z + z];
   // ---------- piles (4 jambes) jusqu'au 2e étage
   const legY = [0, 6, 12, 19, 26, 33, 40, 47, 53, 57.6, 64, 71, 78, 85, 92, 99, 106, 116];
@@ -4472,11 +4472,11 @@ function genEiffel(scene) {
       const y0 = legY[k], y1 = legY[k + 1], big = y0 < 57;
       const C0 = [corner(y0, 0, 0), corner(y0, 1, 0), corner(y0, 1, 1), corner(y0, 0, 1)];
       const C1 = [corner(y1, 0, 0), corner(y1, 1, 0), corner(y1, 1, 1), corner(y1, 0, 1)];
-      for (let e = 0; e < 4; e++) BM(C0[e], C1[e], big ? 1.7 : 1.2);
+      for (let e = 0; e < 4; e++) BM(C0[e], C1[e], big ? 1.7 : 1.2, big ? 1.7 : 1.2, 0.03);
       for (let f = 0; f < 4; f++) {
         const a0 = C0[f], b0 = C0[(f + 1) % 4], a1 = C1[f], b1 = C1[(f + 1) % 4];
         BM(a1, b1, 0.45, 0.6); BM(a0, b1, 0.3); BM(b0, a1, 0.3);
-        panel(a0, b0, b1, a1);
+        const door12 = ON && sx < 0 && sz < 0 && k === 0 && f === 0; if (!door12) { panel(a0, b0, b1, a1); sub12(BM, a0, b0, a1, b1); }
       }
     }
   }
@@ -4486,9 +4486,9 @@ function genEiffel(scene) {
     const y0 = shaftY[k], y1 = shaftY[k + 1], W0 = towerW(y0), W1 = towerW(y1);
     const C0 = [P(-W0, y0, -W0), P(W0, y0, -W0), P(W0, y0, W0), P(-W0, y0, W0)];
     const C1 = [P(-W1, y1, -W1), P(W1, y1, -W1), P(W1, y1, W1), P(-W1, y1, W1)];
-    for (let e = 0; e < 4; e++) BM(C0[e], C1[e], y0 < 200 ? 1.2 : 0.9);
-    for (let f = 0; f < 4; f++) { const a0 = C0[f], b0 = C0[(f + 1) % 4], a1 = C1[f], b1 = C1[(f + 1) % 4]; BM(a1, b1, 0.35, 0.45); BM(a0, b1, 0.24); BM(b0, a1, 0.24); panel(a0, b0, b1, a1); }
-    if (k % 4 === 0) { BM(C1[0], C1[2], 0.3); BM(C1[1], C1[3], 0.3); }
+    if (!(ON && y0 === 276)) for (let e = 0; e < 4; e++) BM(C0[e], C1[e], y0 < 200 ? 1.2 : 0.9, y0 < 200 ? 1.2 : 0.9, 0.03);
+    for (let f = 0; f < 4; f++) { const a0 = C0[f], b0 = C0[(f + 1) % 4], a1 = C1[f], b1 = C1[(f + 1) % 4]; BM(a1, b1, 0.35, 0.45); if (ON && y0 === 276) continue; BM(a0, b1, 0.24); BM(b0, a1, 0.24); panel(a0, b0, b1, a1); sub12(BM, a0, b0, a1, b1); }
+    if (k % 4 === 0) { if (!ON) BM(C1[0], C1[2], 0.3); BM(C1[1], C1[3], 0.3); }
   }
   // ---------- grandes arches décoratives (4 faces)
   for (let f = 0; f < 4; f++) {
@@ -4526,7 +4526,7 @@ function genEiffel(scene) {
     // plancher
     layer(L.METAL); colHex('#4b3e32');
     const ins = W - depth;
-    for (const [x0, z0, x1, z1] of [[-W, -W, W, -ins], [-W, ins, W, W], [-W, -ins, -ins, ins], [ins, -ins, W, ins]]) aabbS(T.x + x0, y + band - 0.7, T.z + z0, T.x + x1, y + band, T.z + z1);
+    for (const [x0, z0, x1, z1] of (y < 60 ? cutT12 : (r) => r)([[-W, -W, W, -ins], [-W, ins, W, W], [-W, -ins, -ins, ins], [ins, -ins, W, ins]], 'p1')) aabbS(T.x + x0, y + band - 0.7, T.z + z0, T.x + x1, y + band, T.z + z1);
   };
   plat(57.6, towerW(57.6), 14, 5.6);
   plat(115.7, towerW(115.7), 8, 3.4);
@@ -4550,12 +4550,16 @@ function genEiffel(scene) {
   };
   pav(57.6 + 5.6, towerW(57.6), 7, 4.5);
   // 2e étage : pavillon central
-  layer(L.METAL); colHex('#5a4a3c'); aabbS(T.x - 9, 119.1, T.z - 9, T.x + 9, 123.5, T.z + 9, 63 - 8);
+  layer(L.METAL); colHex('#5a4a3c'); if (ON) { for (const [x0, z0, x1, z1] of cutT12([[-9, -9, 9, 9]], 'p2')) aabbS(T.x + x0, 119.1, T.z + z0, T.x + x1, 123.5, T.z + z1); } else aabbS(T.x - 9, 119.1, T.z - 9, T.x + 9, 123.5, T.z + 9, 63 - 8);
   // ---------- 3e étage, campanile, antennes
   const y3 = 276, W3 = 8.6;
-  layer(L.METAL); colHex('#5a4a3c'); aabbS(T.x - W3, y3, T.z - W3, T.x + W3, y3 + 0.8, T.z + W3);
-  colHex('#4f4236'); aabbS(T.x - 6.6, y3 + 0.8, T.z - 6.6, T.x + 6.6, y3 + 6.5, T.z + 6.6, 63 - 8);
-  color(WHITE); emitv(1);
+  layer(L.METAL); colHex('#5a4a3c');
+  if (ON) { for (const [x0, z0, x1, z1] of cutT12([[-10.6, -10.6, 10.6, 10.6]], 'top')) aabbS(T.x + x0, y3, T.z + z0, T.x + x1, y3 + 0.8, T.z + z1);
+    for (const s of [-1, 1]) for (let q = -9; q <= 9; q += 3) { BM(P(s * 10.3, y3 - 0.1, q), P(s * 8.3, y3 - 7.5, q * 0.86), 0.26); BM(P(q, y3 - 0.1, s * 10.3), P(q * 0.86, y3 - 7.5, s * 8.3), 0.26); }
+    for (const s of [-1, 1]) { BM(P(-10.5, y3 + 0.05, s * 10.5), P(10.5, y3 + 0.05, s * 10.5), 0.3, 0.3, 0.02); BM(P(s * 10.5, y3 + 0.05, -10.5), P(s * 10.5, y3 + 0.05, 10.5), 0.3, 0.3, 0.02); }
+  } else { aabbS(T.x - W3, y3, T.z - W3, T.x + W3, y3 + 0.8, T.z + W3);
+  colHex('#4f4236'); aabbS(T.x - 6.6, y3 + 0.8, T.z - 6.6, T.x + 6.6, y3 + 6.5, T.z + 6.6, 63 - 8); }
+  color(WHITE); emitv(1); if (!ON)
   for (let f = 0; f < 4; f++) { const F = [frame(T.x + 6.61, T.z - 6.61, T.x - 6.61, T.z - 6.61), frame(T.x + 6.61, T.z + 6.61, T.x + 6.61, T.z - 6.61), frame(T.x - 6.61, T.z + 6.61, T.x + 6.61, T.z + 6.61), frame(T.x - 6.61, T.z - 6.61, T.x - 6.61, T.z + 6.61)][f]; for (let u = 0.4; u < F.L - 1.4; u += 1.6) fquad('atlas', F, u, u + 1.3, y3 + 2.2, y3 + 5.6, 0, AT.win[7]); }
   emitv(0);
   layer(L.METAL); colHex('#4f4236'); aabbS(T.x - 7.2, y3 + 6.5, T.z - 7.2, T.x + 7.2, y3 + 7.4, T.z + 7.2);
@@ -4578,11 +4582,11 @@ function genEiffel(scene) {
   const geo = new THREE.BoxGeometry(1, 1, 1);
   const im = new THREE.InstancedMesh(geo, MAT.eiffel, beams.length);
   const m = new THREE.Matrix4(), X = new THREE.Vector3(), Yv = new THREE.Vector3(), Z = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), S = new THREE.Vector3(), pos = new THREE.Vector3();
-  beams.forEach(([a, b, w, d], i) => {
+  beams.forEach(([a, b, w, d, x], i) => {
     Yv.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = Yv.length(); Yv.normalize();
     X.crossVectors(Yv, up); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize();
     Z.crossVectors(X, Yv).normalize();
-    m.makeBasis(X, Yv, Z); m.scale(S.set(w, len + Math.min(w, d) * 0.6, d)); m.setPosition(pos.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2));
+    m.makeBasis(X, Yv, Z); m.scale(S.set(w, len + (x !== undefined ? x : Math.min(w, d) * 0.6), d)); m.setPosition(pos.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2));
     im.setMatrixAt(i, m);
   });
   im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
@@ -6534,7 +6538,7 @@ function buildChunkMeshes() {
 }
 function updateLOD() {
   const px = camera.position.x, pz = camera.position.z, py = camera.position.y;
-  const D = Q.lod * (RXR.here && !TIT.on ? 0.42 : 1) + Math.max(0, py - 30) * 0.5;
+  const D = Q.lod * (RXR.here && !TIT.on && py < 60 ? 0.42 : 1) + Math.max(0, py - 30) * (py > 120 ? 0.85 : 0.5);
   for (const c of CHUNKS) {
     if (c.far) continue;
     const dx = Math.max(c.x0 - px, 0, px - c.x1), dz = Math.max(c.z0 - pz, 0, pz - c.z1);
@@ -25827,6 +25831,7 @@ function mpOn12(p, o) {
     case 'lb': labRecv12(p, o); break;
     case 'lbq': labSend12(p); break;
     case 'lbf': labFoundRecv12(p, o); break;
+    case 'el': elvJoin12(p, o); break;
   }
 }
 
@@ -26852,75 +26857,510 @@ function mach13Tick(dt) {
 }
 
 
-// ===================================================================== V12 · L'ASCENSEUR DE LA TOUR EIFFEL (en ligne)
-/* Le vrai trajet : une cabine vitrée monte en diagonale dans le pilier nord-ouest jusqu'au 2e étage (116 m), glisse jusqu'au
-   fût central, puis monte à la verticale jusqu'au sommet (276 m), où se trouvent la terrasse panoramique et l'appartement.
-   5 € le trajet, dans un sens comme dans l'autre, même pour le propriétaire de l'appartement. Pendant le trajet on regarde
-   où l'on veut (souris) ; Paris rapetisse sous la cabine. Ta bande voit la cabine monter avec toi dedans. */
-const ELV12 = { on: false, t: 0, dur: 0, path: null, dir: 1, cab: null, busy: false, LEG: [-1, -1], TOP: 276.82, SHAFT: null };
-const elvShaft12 = () => ELV12.SHAFT || [TOWER.x + 7.05, TOWER.z];
-const elvLeg12 = (y) => (towerIn(y) + towerW(y)) / 2;
-function elvPath12() {
-  const T = TOWER, sx = ELV12.LEG[0], sz = ELV12.LEG[1], P = [];
-  for (let i = 0; i <= 24; i++) { const y = 0.3 + (116 - 0.3) * (i / 24), c = elvLeg12(Math.min(115.5, y)) * 0.86; P.push([T.x + sx * c, y, T.z + sz * c]); }
-  const c2 = elvLeg12(115.5) * 0.86, [hx, hz] = elvShaft12(); P.push([T.x + sx * c2 * 0.5, 116.4, T.z + sz * c2 * 0.5]); P.push([hx, 116.6, hz]);
-  for (let i = 1; i <= 16; i++) P.push([hx, 116.6 + (ELV12.TOP - 116.6) * (i / 16), hz]);
-  return P;
+// ===================================================================== V12 · LA TOUR EIFFEL, VRAIE
+/* La matière : chaque membrure est une poutre-treillis rivetée (cornières aux arêtes, croisillons, goussets aux extrémités),
+   peinte en « brun Tour Eiffel » mat, en trois nuances (plus sombre en bas, plus claire en haut, comme la vraie), avec la
+   patine du temps (coulures, poussière sur les faces du dessus). De loin, les vides se referment proprement : pas de
+   scintillement. Les ombres portées sont ajourées elles aussi.
+   Les pieds : on ne traverse plus les piles (les quatre faces de chaque pile sont solides à hauteur d'homme).
+   En ligne : le pilier nord-ouest accueille l'ascenseur (chemin incliné dans la pile, puis fût vertical jusqu'au sommet) ;
+   les planchers qu'il traverse sont percés, le sommet est dégagé (plus de croisillons devant la vue). */
+const EIF12 = { G0: 0.3, G1: 0.267, SH: 5.25, TOP: 276.82, P1: 62.85 };
+/* distance à l'axe (en x comme en z, pilier nord-ouest) du centre de la cabine à la hauteur y */
+function eifC12(y) {
+  const raw = (yy) => { const I = towerIn(yy), W = towerW(yy); return I + (W - I) * lerp(EIF12.G0, EIF12.G1, clamp(yy / 116, 0, 1)); };
+  if (y <= 100) return raw(y);
+  if (y >= 124) return EIF12.SH;
+  const c0 = raw(100), d0 = (raw(100.5) - raw(99.5)), s = (y - 100) / 24, s2 = s * s, s3 = s2 * s;
+  return (2 * s3 - 3 * s2 + 1) * c0 + (s3 - 2 * s2 + s) * 24 * d0 + (-2 * s3 + 3 * s2) * EIF12.SH;
 }
-/* longueur cumulée : vitesse constante, départ et arrivée en douceur */
+const eifP12 = (y) => { const c = eifC12(y); return [TOWER.x - c, y, TOWER.z - c]; };
+/* les trous dans les planchers, là où passe la cabine (coordonnées relatives à l'axe de la Tour) */
+function eifHole12(k) {
+  if (k === 'p1') { const c = eifC12(EIF12.P1); return [-c - 1.4, -c - 1.4, -c + 1.4, -c + 1.4]; }
+  const s = EIF12.SH; return [-s - 1.35, -s - 1.35, -s + 1.35, -s + 1.35];
+}
+/* soustrait un rectangle d'une liste de rectangles [x0, z0, x1, z1] */
+function cutT12(rects, k) {
+  if (!TOWER.on12) return rects; const [hx0, hz0, hx1, hz1] = eifHole12(k), out = [];
+  for (const [x0, z0, x1, z1] of rects) {
+    if (hx1 <= x0 || hx0 >= x1 || hz1 <= z0 || hz0 >= z1) { out.push([x0, z0, x1, z1]); continue; }
+    if (hz0 > z0) out.push([x0, z0, x1, hz0]); if (hz1 < z1) out.push([x0, hz1, x1, z1]);
+    const a = Math.max(z0, hz0), b = Math.min(z1, hz1); if (hx0 > x0) out.push([x0, a, hx0, b]); if (hx1 < x1) out.push([hx1, a, x1, b]);
+  }
+  return out.filter((r) => r[2] - r[0] > 0.02 && r[3] - r[1] > 0.02);
+}
+/* treillis secondaire, en vrai relief : chaque face d'un tronçon est recoupée en bandes de ~5 m, montants et croix de
+   Saint-André (de loin, ces membrures fines s'effacent au profit du treillis plat, stable) */
+function sub12(BM, a0, b0, a1, b1) {
+  const L = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t];
+  const wb = Math.hypot(b0[0] - a0[0], b0[2] - a0[2]), n = Math.max(1, Math.round(wb / 5)), ht = Math.abs(a1[1] - a0[1]);
+  for (let i = 0; i < n; i++) {
+    const p0 = L(a0, b0, i / n), p1 = L(a0, b0, (i + 1) / n), q0 = L(a1, b1, i / n), q1 = L(a1, b1, (i + 1) / n);
+    if (i) BM(p0, q0, 0.2, 0.2, 0.02);
+    if (ht > 7.5) { const m0 = L(p0, q0, 0.5), m1 = L(p1, q1, 0.5); BM(p0, m1, 0.13); BM(p1, m0, 0.13); BM(m0, q1, 0.13); BM(m1, q0, 0.13); BM(m0, m1, 0.16, 0.16, 0.02); }
+    else { BM(p0, q1, 0.13); BM(p1, q0, 0.13); }
+  }
+}
+/* ---------------------------------------------------------------- la matière */
+const EIF_GLSL12 = `
+float h12(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float n12(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h12(i), h12(i + vec3(1.0, 0.0, 0.0)), f.x), mix(h12(i + vec3(0.0, 1.0, 0.0)), h12(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(h12(i + vec3(0.0, 0.0, 1.0)), h12(i + vec3(1.0, 0.0, 1.0)), f.x), mix(h12(i + vec3(0.0, 1.0, 1.0)), h12(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z); }
+/* le brun Tour Eiffel, en trois nuances, et sa patine */
+vec3 eifCol12(vec3 w, vec3 nw) {
+  vec3 c = mix(vec3(0.096, 0.064, 0.042), vec3(0.116, 0.080, 0.053), smoothstep(45.0, 75.0, w.y));
+  c = mix(c, vec3(0.140, 0.100, 0.067), smoothstep(150.0, 215.0, w.y));
+  float n = n12(w * 1.3);
+  float st = n12(vec3(w.x * 2.1, w.y * 0.16, w.z * 2.1));
+  c *= 0.82 + 0.34 * n;
+  c *= 1.0 - 0.16 * smoothstep(0.58, 0.92, st);
+  c = mix(c, c * vec3(1.28, 1.22, 1.12), smoothstep(0.55, 0.95, nw.y) * 0.75);
+  c *= 1.0 - 0.22 * smoothstep(0.4, 0.95, -nw.y);
+  return c;
+}
+/* la poutre-treillis : renvoie la part de métal (1 = plein, 0 = vide), et les rivets (rv) */
+float eifThin12(vec3 S, vec3 W) { return max(S.x, S.z) < 0.25 ? 1.0 - smoothstep(110.0, 190.0, length(W - cameraPosition)) : 1.0; }
+float eifLat12(vec3 L, vec3 S, vec3 N, out float rv) {
+  rv = 0.0; vec3 an = abs(N);
+  if (an.y > 0.5) return 1.0;
+  float hw, u, v = L.y, hl = 0.5 * S.y;
+  if (an.x > 0.5) { hw = 0.5 * S.z; u = L.z; } else { hw = 0.5 * S.x; u = L.x; }
+  float px = max(length(vec2(dFdx(v), dFdy(v))), length(vec2(dFdx(u), dFdy(u)))) + 1e-5;
+  float fl = clamp(hw * 0.2, 0.05, 0.2), inner = hw - fl;
+  /* rivets : une file sur chaque cornière, tous les 11 cm */
+  float near = 1.0 - smoothstep(0.006, 0.02, px);
+  if (near > 0.0) { float ru = abs(abs(u) - (hw - fl * 0.5)), rq = abs(fract(v / 0.11) - 0.5) * 0.11, rd = length(vec2(ru, rq)); rv = (1.0 - smoothstep(0.011, 0.02, rd)) * near; }
+  if (hw < 0.19) return 1.0;
+  float P = 2.0 * inner, a = (u + v) / P, b = (u - v) / P;
+  float da = abs(fract(a) - 0.5) * P * 0.7071, db = abs(fract(b) - 0.5) * P * 0.7071;
+  float t = max(0.03, hw * 0.05);
+  float d = min(min(da, db) - t, inner - abs(u));
+  d = min(d, hl - abs(v) - fl * 2.5);
+  float hole = smoothstep(-px * 0.5, px * 0.5, d);
+  hole *= 1.0 - smoothstep(0.22, 0.6, px / max(inner * 0.5, 1e-3));
+  return 1.0 - hole;
+}
+`;
+const EIF_VS12 = `#include <begin_vertex>
+#ifdef USE_INSTANCING
+  vS12 = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+  vW12 = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz; vNW12 = normalize(mat3(modelMatrix) * (mat3(instanceMatrix) * normal));
+#else
+  vS12 = vec3(1.0); vW12 = (modelMatrix * vec4(position, 1.0)).xyz; vNW12 = normalize(mat3(modelMatrix) * normal);
+#endif
+  vL12 = position * vS12; vN12 = normal;`;
+const EIF_VAR12 = 'varying vec3 vL12; varying vec3 vS12; varying vec3 vN12; varying vec3 vW12; varying vec3 vNW12;';
+/* l'éclairage de nuit de la Tour (eiffelLit8), récupéré tel quel : les matériaux standard passent par rxHook, dont le
+   « onBeforeCompile » n'est jamais une propriété propre — on compose donc à la main */
+function eifLit12() { const d = {}; eiffelLit8(d); return d.onBeforeCompile; }
+function eifBeamMat12() {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.04, envMapIntensity: 0.55, side: THREE.DoubleSide, alphaTest: 0.03, alphaToCoverage: true, emissive: 0x000000 });
+  const lit = eifLit12();
+  m.onBeforeCompile = function eifBeam12(sh) {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + EIF_VAR12).replace('#include <begin_vertex>', EIF_VS12);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + EIF_VAR12 + EIF_GLSL12).replace('#include <color_fragment>', `#include <color_fragment>
+  { float rv12 = 0.0; float cov12 = eifLat12(vL12, vS12, vN12, rv12) * eifThin12(vS12, vW12); vec3 c12 = eifCol12(vW12, vNW12);
+    float pl12 = step(fract(vL12.y / 4.3 + 0.37), 0.07); c12 *= 1.0 + 0.1 * pl12;
+    diffuseColor.rgb = c12 * (1.0 - 0.32 * rv12); diffuseColor.a = cov12; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = clamp(roughnessFactor + 0.1 * (fract(vW12.x * 0.37 + vW12.y * 0.11 + vW12.z * 0.29) - 0.5), 0.55, 0.85);');
+    lit(sh);
+  };
+  return m;
+}
+function eifThinMat12() {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.74, metalness: 0.04, envMapIntensity: 0.55, alphaTest: 0.03, alphaToCoverage: true, emissive: 0x000000 });
+  const lit = eifLit12();
+  m.onBeforeCompile = function eifThinB12(sh) {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + EIF_VAR12).replace('#include <begin_vertex>', EIF_VS12);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + EIF_VAR12 + EIF_GLSL12).replace('#include <color_fragment>', `#include <color_fragment>
+  diffuseColor.rgb = eifCol12(vW12, vNW12); diffuseColor.a = eifThin12(vS12, vW12);`);
+    lit(sh);
+  };
+  return m;
+}
+function eifDepthMat12() {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + EIF_VAR12).replace('#include <begin_vertex>', EIF_VS12);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + EIF_VAR12 + EIF_GLSL12).replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  { float rv12; if (eifLat12(vL12, vS12, vN12, rv12) < 0.5) discard; }');
+  };
+  m.customProgramCacheKey = () => 'eifdepth12';
+  return m;
+}
+/* les treillis plats entre les membrures : même brun, contours nets à toute distance (seuil qui suit le niveau de mip) */
+function eifPanelMat12(old) {
+  const m = new THREE.MeshStandardMaterial({ map: old.map, alphaTest: 0.03, alphaToCoverage: true, side: THREE.DoubleSide, roughness: 0.78, metalness: 0.03, envMapIntensity: 0.5, emissive: 0x000000 });
+  const lit = eifLit12();
+  m.onBeforeCompile = function eifPanel12(sh) {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW12;').replace('#include <begin_vertex>', '#include <begin_vertex>\n  vW12 = (modelMatrix * vec4(position, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vW12;\n' + EIF_GLSL12).replace('#include <map_fragment>', `#include <map_fragment>
+  { vec2 tsz = vec2(256.0, 512.0); vec2 g = vec2(length(dFdx(vMapUv * tsz)), length(dFdy(vMapUv * tsz))); float lod = log2(max(max(g.x, g.y), 1.0));
+    float a = diffuseColor.a, fw = max(fwidth(a), 1e-3), sharp = clamp((a - 0.42) / fw + 0.5, 0.0, 1.0);
+    float gz = abs(dot(normalize(vNormal), normalize(vViewPosition)));
+    /* de près : contours nets ; dès que les barreaux passent sous le pixel : leur couverture moyenne (dentelle stable) */
+    diffuseColor.a = mix(sharp, a * 0.6, smoothstep(0.6, 2.0, lod)) * smoothstep(0.06, 0.3, gz) * smoothstep(70.0, 150.0, length(vViewPosition));
+    vec3 nw = inverseTransformDirection(normalize(vNormal), viewMatrix);
+    diffuseColor.rgb = eifCol12(vW12, nw) * 0.92; }`);
+    lit(sh);
+  };
+  return m;
+}
+{ const _bm = buildMaterials; buildMaterials = function (s) {
+  _bm(s);
+  try {
+    MAT.eiffel = eifBeamMat12(); MAT.eiffelPanel = eifPanelMat12(MAT.eiffelPanel);
+    const el = MAT.eiffelLattice; el.metalness = 0.03; el.roughness = 0.78; el.envMapIntensity = 0.5; el.color.setRGB(0.62, 0.55, 0.5);
+  } catch (e) { console.warn('[tour] matière', e); }
+}; }
+/* ---------------------------------------------------------------- les pieds : solides à hauteur d'homme */
+function eifCols12() {
+  const T = TOWER, B = [[-1, 1.0, 0.35], [1.0, 2.3, 1.6], [2.3, 4.2, 3.0]];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) for (const [y0, y1, ym] of B) {
+    const I = towerIn(ym), W = towerW(ym), th = 0.45;
+    /* faces extérieures et intérieures, en x puis en z */
+    const seg = (fx, a, b, isX, gap) => {
+      const lo = Math.min(a, b), hi = Math.max(a, b), parts = gap && y0 < 2.5 ? [[lo, gap[0]], [gap[1], hi]] : [[lo, hi]];
+      for (const [p, q] of parts) { if (q - p < 0.05) continue; if (isX) colAABB(T.x + fx - th / 2, T.z + p, T.x + fx + th / 2, T.z + q, y0, y1); else colAABB(T.x + p, T.z + fx - th / 2, T.x + q, T.z + fx + th / 2, y0, y1); }
+    };
+    const nw = TOWER.on12 && sx < 0 && sz < 0, gap = nw ? [-51.2, -47.4] : null;
+    seg(sx * W, sz * I, sz * W, true, null); seg(sx * I, sz * I, sz * W, true, null);
+    seg(sz * W, sx * I, sx * W, false, null); seg(sz * I, sx * I, sx * W, false, gap);
+  }
+}
+function eifSplit12(im) {
+  const n = im.count, M = new THREE.Matrix4(), thick = [], thin = [];
+  for (let i = 0; i < n; i++) { im.getMatrixAt(i, M); const e = M.elements, sx = Math.hypot(e[0], e[1], e[2]), sz = Math.hypot(e[8], e[9], e[10]); (Math.max(sx, sz) < 0.25 ? thin : thick).push(M.clone()); }
+  const mk = (list, mat) => { const m = new THREE.InstancedMesh(im.geometry, mat, list.length); list.forEach((q, i) => m.setMatrixAt(i, q)); m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; return m; };
+  const A = mk(thick, im.material), B = mk(thin, eifThinMat12()); A.customDepthMaterial = eifDepthMat12();
+  EIFFEL.remove(im); EIFFEL.add(A); EIFFEL.add(B); EIF12.thin = B;
+}
+{ const _ge = genEiffel; genEiffel = function (s) { TOWER.on12 = !!ON12; const r = _ge(s); try { const im = EIFFEL.children.find((o) => o.isInstancedMesh); if (im) eifSplit12(im); eifCols12(); } catch (e) { console.warn('[tour] pieds', e); } return r; }; }
+/* les membrures fines ne se dessinent que si l'on est à moins de 260 m de la Tour (au-delà, elles sont fondues dans le treillis plat) */
+{ const _ul = updateLOD; updateLOD = function () { _ul(); if (EIF12.thin) { const d = Math.hypot(camera.position.x - TOWER.x, camera.position.z - TOWER.z); EIF12.thin.visible = d < 260; } }; }
+
+
+// ===================================================================== V12 · L'ASCENSEUR DU PILIER NORD (en ligne)
+/* Un vrai ascenseur, sans fondu au noir : on entre dans le hall au pied du pilier nord-ouest, on appelle la cabine, les
+   portes palières et les portes de la cabine s'ouvrent ensemble ; on entre, on appuie sur le bouton (5 € le trajet, même pour
+   le propriétaire), les portes se ferment et la cabine monte en biais dans la pile jusqu'au 2e étage, puis à la verticale dans
+   le fût jusqu'au sommet (276 m). Pendant le trajet on marche dans la cabine et on regarde Paris par les vitres ; l'altimètre
+   défile au-dessus de la porte. En haut, les portes s'ouvrent sur la terrasse ouest ; l'appartement est sur la face nord.
+   Ceux de ta bande qui sont dans la cabine quand tu appuies partent avec toi (chacun paie son trajet). */
+const ELV12 = { on: false, at: 'g', st: 'idle', door: 0, want: 0, t: 0, dur: 0, path: null, dir: 1, cab: null, lx: 0, lz: 0, callT: 0, idleT: 0, built: false, cols: {}, leaves: {}, disp: null, dispV: '', dispT: 0, hum: null, lodT: 0, TOP: 276.82, SHAFT: null, LEG: [-1, -1] };
+const elvPark12 = (k) => (k === 't' ? [TOWER.x - EIF12.SH, ELV12.TOP, TOWER.z - EIF12.SH] : eifP12(0));
+const elvAtY12 = (y) => (y >= 124 ? [TOWER.x - EIF12.SH, y, TOWER.z - EIF12.SH] : eifP12(Math.max(0, y)));
+function elvPath12() {
+  const P = []; for (let y = 0; y <= 124; y += 1.5) P.push(elvAtY12(y)); P.push(elvAtY12(124));
+  for (let i = 1; i <= 8; i++) P.push(elvAtY12(124 + (ELV12.TOP - 124) * i / 8)); return P;
+}
+/* vitesse constante, départ et arrivée en douceur */
 function elvAt12(P, k) {
   if (!P.L) { P.L = [0]; for (let i = 1; i < P.length; i++) P.L.push(P.L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2])); }
-  const tot = P.L[P.L.length - 1], e = k < 0.08 ? (k / 0.08) ** 2 * 0.04 : k > 0.92 ? 1 - ((1 - k) / 0.08) ** 2 * 0.04 : 0.04 + (k - 0.08) / 0.84 * 0.92, d = clamp(e, 0, 1) * tot;
+  const tot = P.L[P.L.length - 1], A = 0.1, e = k < A ? (k / A) ** 2 * (A / 2) / (1 - A) : k > 1 - A ? 1 - ((1 - k) / A) ** 2 * (A / 2) / (1 - A) : (k - A / 2) / (1 - A), d = clamp(e, 0, 1) * tot;
   let i = 1; while (i < P.length - 1 && P.L[i] < d) i++; const a = P[i - 1], b = P[i], f = clamp((d - P.L[i - 1]) / Math.max(1e-6, P.L[i] - P.L[i - 1]), 0, 1);
   return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
 }
-/* la cabine : plancher, montants d'acier, vitres, plafonnier (sa seule lumière) */
-function elvCabin12() {
-  const { T, mat, box, glass, glow } = M6, g = new T.Group(), st = mat(0x3a4044, 0.45, 0.75);
-  const X = 0.62, Z = 0.8; box(g, mat(0x2a2d2e, 0.7, 0.3), 2 * X, 0.1, 2 * Z, 0, -0.05, 0, 0.01); box(g, st, 2 * X, 0.08, 2 * Z, 0, 2.5, 0, 0.01);
-  for (const x of [-X, X]) for (const z of [-Z, Z]) box(g, st, 0.05, 2.5, 0.05, x, 1.25, z);
-  for (const [w, d, x, z] of [[2 * X - 0.06, 0.02, 0, -Z], [2 * X - 0.06, 0.02, 0, Z], [0.02, 2 * Z - 0.06, -X, 0], [0.02, 2 * Z - 0.06, X, 0]]) { const m = new T.Mesh(new T.BoxGeometry(w, 2.38, d), glass(0xdceef2, 0.16, 0.04)); m.position.set(x, 1.25, z); g.add(m); }
-  for (const [w, d, x, z] of [[2 * X, 0.03, 0, -Z + 0.01], [2 * X, 0.03, 0, Z - 0.01], [0.03, 2 * Z, -X + 0.01, 0], [0.03, 2 * Z, X - 0.01, 0]]) box(g, st, w, 0.05, d, x, 1.05, z);
-  box(g, glow(0xfff4e0, 1.6), 0.8, 0.01, 0.5, 0, 2.455, 0);
-  g.traverse((o) => { o.castShadow = false; o.receiveShadow = false; }); g.userData.rxKeep = 1; g.userData.noFz9 = 1; return g;
+/* ---------------------------------------------------------------- textures */
+const elvTx12 = {
+  brush: () => { const t = M6.tex('elv12brush', 256, 256, (c, w, h) => { c.fillStyle = '#9a9fa3'; c.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { const y = Math.random() * h, l = 20 + Math.random() * 120, g = 140 + Math.random() * 60 | 0; c.strokeStyle = `rgba(${g},${g + 4},${g + 8},${0.08 + Math.random() * 0.12})`; c.lineWidth = Math.random() < 0.8 ? 0.6 : 1.2; c.beginPath(); const x = Math.random() * w; c.moveTo(x, y); c.lineTo(x + l, y + (Math.random() - 0.5) * 0.6); c.stroke(); } }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; },
+  gran: () => M6.tex('elv12gran', 256, 256, (c, w, h) => { c.fillStyle = '#28282a'; c.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const g = Math.random(), v = g < 0.7 ? 20 + Math.random() * 30 : g < 0.95 ? 70 + Math.random() * 60 : 170 + Math.random() * 60; c.fillStyle = `rgb(${v | 0},${v | 0},${(v + 4) | 0})`; const s = Math.random() * 2.2 + 0.4; c.fillRect(Math.random() * w, Math.random() * h, s, s); } c.strokeStyle = 'rgba(0,0,0,0.5)'; c.lineWidth = 2; c.strokeRect(1, 1, w - 2, h - 2); }),
+  cop: () => M6.tex('elv12cop', 128, 512, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#8d9296'); g.addColorStop(0.5, '#b4b9bc'); g.addColorStop(1, '#8a8f93'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * 0.06})`; c.fillRect(0, Math.random() * h, w, 0.7); }
+    c.fillStyle = '#0c1210'; c.fillRect(16, 22, 96, 54); c.fillStyle = '#7cf09a'; c.font = '700 30px Rubik, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('N', 64, 50);
+    const btn = (y, t, col) => { c.fillStyle = '#5b6064'; c.beginPath(); c.arc(64, y, 25, 0, 7); c.fill(); c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.arc(64, y, 21, 0, 7); c.stroke(); c.fillStyle = '#d9dee0'; c.beginPath(); c.arc(64, y, 17, 0, 7); c.fill(); c.fillStyle = '#1b1f22'; c.font = '700 20px Rubik, Arial'; c.fillText(t, 64, y + 1); };
+    btn(130, '3', '#58e07a'); c.fillStyle = '#e8ecee'; c.font = '600 12px Rubik, Arial'; c.fillText('SOMMET', 64, 166);
+    btn(210, '2', '#7a8084'); btn(280, '1', '#7a8084'); btn(350, '0', '#58e07a'); c.fillStyle = '#e8ecee'; c.fillText('SOL', 64, 386);
+    btn(430, '◀▶', '#7a8084'); c.fillStyle = '#f2c230'; c.beginPath(); c.arc(64, 488, 14, 0, 7); c.fill(); c.fillStyle = '#1b1f22'; c.font = '700 14px Rubik, Arial'; c.fillText('🔔', 64, 489);
+  }),
+  plaque: () => M6.tex('elv12plq', 512, 160, (c, w, h) => { c.fillStyle = '#b08a4a'; c.fillRect(0, 0, w, h); c.strokeStyle = '#6a4f24'; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16); c.fillStyle = '#3b2a12'; c.textAlign = 'center'; c.font = '700 34px Rubik, Arial'; c.fillText('TOUR EIFFEL · PILIER NORD', w / 2, 62); c.font = '500 24px Rubik, Arial'; c.fillText('Charge 1 600 kg · 20 personnes · 1889 / 2026', w / 2, 112); }),
+  sign: (k, a, b) => M6.tex('elv12s' + k, 512, 128, (c, w, h) => { c.fillStyle = '#0f1311'; c.fillRect(0, 0, w, h); c.strokeStyle = '#c9a35a'; c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12); c.textAlign = 'center'; c.fillStyle = '#f1ead8'; c.font = '400 50px Bungee, Impact'; c.fillText(a, w / 2, 64); c.fillStyle = '#c9a35a'; c.font = '600 26px Rubik, Arial'; c.fillText(b, w / 2, 104); }),
+  call: () => M6.tex('elv12call', 128, 256, (c, w, h) => { const g = c.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#8d9296'); g.addColorStop(0.5, '#b7bcbf'); g.addColorStop(1, '#8a8f93'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = '#5b6064'; c.beginPath(); c.arc(64, 120, 34, 0, 7); c.fill(); c.strokeStyle = '#58e07a'; c.lineWidth = 5; c.beginPath(); c.arc(64, 120, 29, 0, 7); c.stroke(); c.fillStyle = '#dfe3e5'; c.beginPath(); c.arc(64, 120, 23, 0, 7); c.fill(); c.fillStyle = '#1b1f22'; c.beginPath(); c.moveTo(64, 104); c.lineTo(76, 124); c.lineTo(52, 124); c.fill(); c.beginPath(); c.moveTo(52, 128); c.lineTo(76, 128); c.lineTo(64, 140); c.fill(); c.fillStyle = '#1b1f22'; c.font = '700 20px Rubik, Arial'; c.textAlign = 'center'; c.fillText('5 €', 64, 200); }),
+};
+function elvMats12() {
+  if (ELV12.M) return ELV12.M; const { mat, glass, glow } = M6, T = THREE;
+  const steel = new T.MeshStandardMaterial({ color: 0xdfe3e6, map: elvTx12.brush(), roughness: 0.36, metalness: 0.62, envMapIntensity: 1.1 });
+  ELV12.M = {
+    steel, paint: mat(0x3d2e22, 0.62, 0.1), dark: mat(0x1c1e20, 0.55, 0.3), rubber: mat(0x101112, 0.9, 0), brass: mat(0xb59255, 0.3, 0.9),
+    floor: new T.MeshStandardMaterial({ map: elvTx12.gran(), roughness: 0.28, metalness: 0.05 }), ceil: mat(0x2b2d2f, 0.7, 0.2),
+    glass: glass(0xcfe3e6, 0.14, 0.03), led: glow(0xfff2dc, 1.5), spot: glow(0xfff0d0, 3.0), wood: mat(0x5a3a22, 0.45, 0.05),
+    cop: new T.MeshStandardMaterial({ map: elvTx12.cop(), roughness: 0.35, metalness: 0.6, emissive: 0xffffff, emissiveMap: elvTx12.cop(), emissiveIntensity: 0.18 }),
+    plaque: new T.MeshStandardMaterial({ map: elvTx12.plaque(), roughness: 0.35, metalness: 0.75 }),
+  };
+  return ELV12.M;
 }
-async function elvGo12(up) {
-  if (ELV12.on || ELV12.busy || !ON12) return; if (!payBig9(5)) { sfxV3('deny'); toast('Le trajet coûte 5 €'); return; }
-  ELV12.busy = true; refreshMoney(); floatMsg(`Ascenseur · <span class="g">− 5 €</span> · ${up ? 'direction le sommet' : 'retour au sol'}`); try { sfxV3('buy'); } catch (e) { }
-  const P = elvPath12(); if (!up) P.reverse(); P.L = null;
-  await black7(0.35, 0.15);
-  if (!ELV12.cab) { ELV12.cab = elvCabin12(); } scene.add(ELV12.cab);
-  Object.assign(ELV12, { on: true, t: 0, dur: up ? 26 : 22, path: P, dir: up ? 1 : -1 }); elvStep12(0); fadeTo(0, 0.6); ELV12.busy = false;
+/* l'altimètre au-dessus de la porte (intérieur) */
+function elvDisp12() {
+  if (ELV12.disp) return ELV12.disp; const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 1.25, roughness: 0.3 });
+  return (ELV12.disp = { cv, tx, m });
 }
-function elvStep12(dt) {
-  const E = ELV12; E.t += dt; const k = clamp(E.t / E.dur, 0, 1), p = elvAt12(E.path, k);
-  E.cab.position.set(p[0], p[1], p[2]); E.cab.updateMatrixWorld(true);
-  PL.pos.set(p[0], p[1], p[2]); PL.vel.set(0, 0, 0); PL.onGround = true; PL.camY = p[1] + 1.68; PL.safe.copy(PL.pos);
-  camera.position.set(p[0], PL.camY, p[2]); camera.rotation.set(PL.pitch, PL.yaw, 0);
-  if (k >= 1) elvEnd12();
+function elvDispSet12(txt, arrow) {
+  const D = elvDisp12(), v = txt + '|' + arrow; if (ELV12.dispV === v) return; ELV12.dispV = v; const c = D.cv.getContext('2d');
+  c.fillStyle = '#060807'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#ff9a3a'; c.font = '700 40px Rubik, Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 140, 34);
+  if (arrow) { c.beginPath(); if (arrow > 0) { c.moveTo(34, 16); c.lineTo(50, 42); c.lineTo(18, 42); } else { c.moveTo(34, 48); c.lineTo(50, 22); c.lineTo(18, 22); } c.fill(); }
+  D.tx.needsUpdate = true;
 }
-async function elvEnd12() {
-  const up = ELV12.dir > 0; ELV12.on = false; await black7(0.3, 0.1); scene.remove(ELV12.cab);
-  const T = TOWER; if (up) { const [hx, hz] = elvShaft12(); placeAt(hx, ELV12.TOP + 0.05, hz, 0); } else { const c = 34.5; placeAt(T.x + ELV12.LEG[0] * c + 1.6, 0.05, T.z + ELV12.LEG[1] * c + 1.6, Math.atan2(ELV12.LEG[0], ELV12.LEG[1])); }
-  updateInside(1); updateLOD(); updateShadow(true); fadeTo(0, 0.6); if (up) floatMsg('Le sommet · <span class="g">276 m</span> au-dessus de Paris');
+/* ---------------------------------------------------------------- la cabine (porte côté −x) */
+function elvCabin12(full) {
+  const { T, box, cyl, plane } = M6, M = elvMats12(), g = new T.Group(), X = 0.95, Z = 0.95;
+  box(g, M.floor, 2 * X, 0.07, 2 * Z, 0, 0.035, 0);
+  box(g, M.paint, 2 * X + 0.04, 0.16, 2 * Z + 0.04, 0, -0.08, 0);
+  for (const x of [-X, X]) for (const z of [-Z, Z]) box(g, M.paint, 0.07, 2.62, 0.07, x, 1.31, z);
+  box(g, M.paint, 2 * X + 0.04, 0.12, 2 * Z + 0.04, 0, 2.58, 0);
+  box(g, M.paint, 2 * X, 0.2, 0.18, 0, 2.76, 0); cyl(g, M.dark, 0.2, 0.2, 0.1, 0, 2.96, 0, PI / 2, 0, 0, 20);
+  /* parois : bas inox, main courante, grandes vitres */
+  const wall = (len, rot, ox, oz) => {
+    const w = new T.Group(); w.rotation.y = rot; w.position.set(ox, 0, oz); g.add(w);
+    box(w, M.steel, len, 0.88, 0.03, 0, 0.51, 0); box(w, M.paint, len, 0.06, 0.05, 0, 0.98, 0);
+    const gl = new T.Mesh(new T.PlaneGeometry(len - 0.04, 1.44), M.glass); gl.position.set(0, 1.73, 0); w.add(gl);
+    box(w, M.paint, 0.04, 1.44, 0.05, 0, 1.73, 0); box(w, M.paint, len, 0.08, 0.05, 0, 2.48, 0);
+    if (full) { cyl(w, M.steel, 0.022, 0.022, len - 0.3, 0, 0.95, 0.09, 0, 0, PI / 2, 12); for (const u of [-(len / 2 - 0.25), len / 2 - 0.25]) box(w, M.steel, 0.03, 0.03, 0.09, u, 0.95, 0.05); }
+    return w;
+  };
+  wall(2 * Z - 0.07, PI / 2, X - 0.015, 0); wall(2 * X - 0.07, 0, 0, -Z + 0.015); const ws = wall(2 * X - 0.07, PI, 0, Z - 0.015);
+  /* façade de porte : jambages inox, linteau avec l'altimètre */
+  for (const s of [-1, 1]) box(g, M.steel, 0.03, 2.5, 0.42, -X + 0.015, 1.25, s * 0.72);
+  box(g, M.steel, 0.03, 0.33, 1.06, -X + 0.015, 2.33, 0);
+  const dm = new T.Mesh(new T.PlaneGeometry(0.42, 0.105), elvDisp12().m); dm.position.set(-X + 0.04, 2.33, 0); dm.rotation.y = PI / 2; g.add(dm);
+  /* portes de cabine (deux vantaux qui s'écartent) */
+  const L = [];
+  for (const s of [-1, 1]) { const v = new T.Group(); box(v, M.steel, 0.03, 2.15, 0.52, 0, 1.075 + 0.07, 0); box(v, M.rubber, 0.034, 2.15, 0.012, 0, 1.075 + 0.07, -s * 0.258); v.position.set(-X - 0.03, 0, s * 0.255); g.add(v); L.push(v); }
+  g.userData.leaves = L;
+  /* plafond : panneau lumineux et spots */
+  box(g, M.ceil, 2 * X - 0.06, 0.03, 2 * Z - 0.06, 0, 2.5, 0); box(g, M.led, 1.05, 0.012, 1.05, 0, 2.48, 0);
+  for (const x of [-0.65, 0.65]) for (const z of [-0.65, 0.65]) cyl(g, M.spot, 0.04, 0.04, 0.012, x, 2.482, z, 0, 0, 0, 12);
+  if (full) {
+    /* boîte à boutons, plaque constructeur */
+    const cp = new T.Mesh(new T.PlaneGeometry(0.2, 0.8), M.cop); cp.position.set(-X + 0.42, 1.38, -Z + 0.045); g.add(cp); box(g, M.steel, 0.24, 0.84, 0.015, -X + 0.42, 1.38, -Z + 0.035);
+    const pq = new T.Mesh(new T.PlaneGeometry(0.42, 0.13), M.plaque); pq.position.set(0.25, 2.18, -0.001); ws.add(pq); pq.rotation.y = 0; pq.position.z = -0.03; pq.rotation.y = PI;
+  }
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); g.userData.rxKeep = 1; g.userData.noFz9 = 1;
+  try { elvMerge12(g, new Set(L)); } catch (e) { }
+  return g;
 }
-{ const _up = updatePlayer; updatePlayer = function (dt) { if (ELV12.on) { elvStep12(dt); return; } return _up(dt); }; }
-/* les cabines de ta bande : quand son état dit « en ascenseur », on dessine sa cabine autour de lui */
-{ const _au = Av11.prototype.update; Av11.prototype.update = function (dt) { _au.call(this, dt); const on = !!(this.S && (this.S.f & 512) && this.g && this.g.visible); if (on && !this.cab) { this.cab = elvCabin12(); scene.add(this.cab); } if (this.cab) { this.cab.visible = on; if (on) this.cab.position.copy(this.pos); } }; }
+/* fusionne les maillages fixes d'un groupe par matière (un seul objet dessiné par matière) */
+function elvMerge12(root, keep) {
+  const by = new Map(), inv = new THREE.Matrix4(); root.updateMatrixWorld(true); inv.copy(root.matrixWorld).invert();
+  root.traverse((o) => { if (!o.isMesh || o.isInstancedMesh || keep.has(o) || [...keep].some((k) => k !== o && isAnc12(k, o))) return; const k = o.material.uuid; if (!by.has(k)) by.set(k, []); by.get(k).push(o); });
+  for (const [, list] of by) {
+    if (list.length < 2) continue; const m = list[0].material, pos = [], nor = [], uv = [];
+    for (const o of list) { const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); pos.push(g.attributes.position.array); nor.push(g.attributes.normal.array); uv.push(g.attributes.uv ? g.attributes.uv.array : new Float32Array(g.attributes.position.count * 2)); o.parent.remove(o); }
+    const cat = (a) => { const n = a.reduce((s, x) => s + x.length, 0), r = new Float32Array(n); let i = 0; for (const x of a) { r.set(x, i); i += x.length; } return r; };
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(cat(pos), 3)); G.setAttribute('normal', new THREE.BufferAttribute(cat(nor), 3)); G.setAttribute('uv', new THREE.BufferAttribute(cat(uv), 2)); G.computeBoundingSphere();
+    const M = new THREE.Mesh(G, m); M.castShadow = list[0].castShadow; M.receiveShadow = list[0].receiveShadow; root.add(M);
+  }
+}
+const isAnc12 = (a, o) => { for (let p = o.parent; p; p = p.parent) if (p === a) return true; return false; };
+/* ---------------------------------------------------------------- les paliers (sol et sommet), les rails, le hall */
+function elvLeaves12(par, x, y, z) {   /* portes palières : vantaux côté cabine, qui glissent derrière les jambages */
+  const { T, box } = M6, M = elvMats12(), L = [];
+  for (const s of [-1, 1]) { const v = new T.Group(); box(v, M.steel, 0.03, 2.15, 0.55, 0, 1.075, 0); box(v, M.rubber, 0.034, 2.15, 0.012, 0, 1.075, -s * 0.27); v.position.set(x, y, z + s * 0.27); par.add(v); L.push(v); v.userData.z0 = z + s * 0.27; v.userData.s = s; }
+  return L;
+}
+function elvBuild12() {
+  if (!ON12 || ELV12.built) return; ELV12.built = true; const T = TOWER, { mat, box, cyl, plane } = M6, M = elvMats12(), TH = THREE;
+  const root = new TH.Group(); root.userData.rxKeep = 1; scene.add(root); ELV12.root = root;
+  const sign = (k, a, b, w, x, y, z, ry) => { const m = new TH.MeshStandardMaterial({ color: 0x050505, emissive: 0xffffff, emissiveMap: elvTx12.sign(k, a, b), emissiveIntensity: 0.95, map: elvTx12.sign(k, a, b), roughness: 0.4 }); const p = new TH.Mesh(new TH.PlaneGeometry(w, w / 4), m); p.position.set(x, y, z); p.rotation.y = ry; root.add(p); return p; };
+  const callM = new TH.MeshStandardMaterial({ map: elvTx12.call(), roughness: 0.35, metalness: 0.6, emissive: 0xffffff, emissiveMap: elvTx12.call(), emissiveIntensity: 0.2 });
+  /* ----- le sol : hall dans le pied du pilier nord-ouest */
+  const [gx, , gz] = elvPark12('g'), WX = gx - 1.2;
+  ELV12.leaves.g = elvLeaves12(root, WX + 0.08, 0, gz);
+  /* mur palier : cadre peint, chambranle inox, linteau, voyant */
+  for (const s of [-1, 1]) { box(root, M.paint, 0.1, 3.0, 1.05, WX, 1.5, gz + s * 1.075); box(root, M.steel, 0.12, 2.25, 0.08, WX - 0.01, 1.125, gz + s * 0.59); }
+  box(root, M.paint, 0.1, 0.85, 3.2, WX, 2.6, gz); box(root, M.steel, 0.12, 0.08, 1.26, WX - 0.01, 2.21, gz);
+  const ind = new TH.Mesh(new TH.PlaneGeometry(0.42, 0.105), elvDisp12().m); ind.position.set(WX - 0.06, 2.45, gz); ind.rotation.y = -PI / 2; root.add(ind);
+  sign('g', 'ASCENSEUR', 'Pilier Nord · Sommet 276 m · 5 €', 2.2, WX - 0.06, 2.88, gz, -PI / 2);
+  const cg = new TH.Mesh(new TH.PlaneGeometry(0.16, 0.32), callM); cg.position.set(WX - 0.065, 1.2, gz + 0.86); cg.rotation.y = -PI / 2; root.add(cg);
+  /* hall : dallage, cloisons vitrées, files d'attente, borne */
+  const hx0 = T.x - 52.6, hx1 = WX, hz0 = gz - 3.2, hz1 = T.z - 37.6;
+  box(root, mat(0xb9b2a6, 0.85, 0), hx1 - hx0, 0.04, hz1 - hz0, (hx0 + hx1) / 2, 0.02, (hz0 + hz1) / 2);
+  for (let x = hx0 + 0.75; x < hx1; x += 1.5) box(root, mat(0x8f887d, 0.9, 0), 0.02, 0.041, hz1 - hz0, x, 0.021, (hz0 + hz1) / 2);
+  const part = (x0, z0, x1, z1) => {
+    const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 1.6)), ax = (x1 - x0) / L, az = (z1 - z0) / L, ry = Math.atan2(-az, ax);
+    for (let i = 0; i <= n; i++) { const f = i / n; box(root, M.paint, 0.06, 2.6, 0.06, x0 + (x1 - x0) * f, 1.3, z0 + (z1 - z0) * f); }
+    const gl = new TH.Mesh(new TH.PlaneGeometry(L, 2.4), M.glass); gl.position.set((x0 + x1) / 2, 1.3, (z0 + z1) / 2); gl.rotation.y = ry; root.add(gl);
+    const tp = new TH.Mesh(new TH.BoxGeometry(L, 0.06, 0.06), M.paint); tp.position.set((x0 + x1) / 2, 2.6, (z0 + z1) / 2); tp.rotation.y = ry; root.add(tp);
+    const bt = new TH.Mesh(new TH.BoxGeometry(L, 0.1, 0.06), M.paint); bt.position.set((x0 + x1) / 2, 0.05, (z0 + z1) / 2); bt.rotation.y = ry; root.add(bt);
+    if (Math.abs(ax) > 0.5) colAABB(Math.min(x0, x1), z0 - 0.06, Math.max(x0, x1), z0 + 0.06, -0.5, 2.7); else colAABB(x0 - 0.06, Math.min(z0, z1), x0 + 0.06, Math.max(z0, z1), -0.5, 2.7);
+  };
+  part(hx0, hz0, hx0, hz1); part(hx0, hz0, WX, hz0); part(WX, hz0, WX, gz - 1.6); part(WX, gz + 1.6, WX, hz1);
+  colAABB(WX - 0.05, gz - 1.6, WX + 0.05, gz - 0.55, -0.5, 3.1); colAABB(WX - 0.05, gz + 0.55, WX + 0.05, gz + 1.6, -0.5, 3.1);
+  /* le portique du pilier (entrée du hall) */
+  const ex0 = T.x - 51.2, ex1 = T.x - 47.4, ez = T.z - towerIn(1.2) + 0.1;
+  for (const x of [ex0, ex1]) box(root, M.paint, 0.22, 2.55, 0.22, x, 1.275, ez); box(root, M.paint, ex1 - ex0 + 0.22, 0.22, 0.22, (ex0 + ex1) / 2, 2.55, ez);
+  sign('e', 'SOMMET', 'Ascenseur · 5 € le trajet', 2.0, (ex0 + ex1) / 2, 2.2, ez + 0.13, 0);
+  /* files d'attente (poteaux et cordons) */
+  for (const z of [gz + 1.1, gz + 2.6]) { for (let x = hx0 + 1.6; x < WX - 1.4; x += 1.4) { cyl(root, M.steel, 0.025, 0.025, 0.95, x, 0.5, z, 0, 0, 0, 10); cyl(root, M.steel, 0.12, 0.14, 0.03, x, 0.015, z, 0, 0, 0, 16); if (x + 1.4 < WX - 1.4) cyl(root, mat(0x8a1c22, 0.6), 0.016, 0.016, 1.4, x + 0.7, 0.88, z, 0, 0, PI / 2, 8); } }
+  /* borne : écran et tarif */
+  box(root, M.dark, 0.5, 1.25, 0.36, hx0 + 0.9, 0.625, hz1 - 1.6); const bm = new TH.MeshStandardMaterial({ color: 0x050505, emissive: 0xffffff, emissiveIntensity: 0.9, emissiveMap: elvTx12.sign('b', '5 €', 'le trajet · paiement en cabine', 0, 0, 0) }); const bp = new TH.Mesh(new TH.PlaneGeometry(0.4, 0.1), bm); bp.position.set(hx0 + 0.9, 1.1, hz1 - 1.6 + 0.185); root.add(bp);
+  colAABB(hx0 + 0.65, hz1 - 1.78, hx0 + 1.15, hz1 - 1.42, -0.5, 1.3);
+  /* ----- le sommet : cage dans l'angle nord-ouest de l'appartement, porte sur la terrasse ouest */
+  const [tx, ty, tz] = elvPark12('t'), FX = T.x - 6.45;
+  ELV12.leaves.t = elvLeaves12(root, FX - 0.03, ty, tz);
+  for (const s of [-1, 1]) box(root, M.steel, 0.1, 2.3, 0.12, FX - 0.1, ty + 1.15, tz + s * 0.61); box(root, M.steel, 0.1, 0.12, 1.34, FX - 0.1, ty + 2.24, tz);
+  const ind2 = new TH.Mesh(new TH.PlaneGeometry(0.42, 0.105), elvDisp12().m); ind2.position.set(FX - 0.09, ty + 2.5, tz); ind2.rotation.y = -PI / 2; root.add(ind2);
+  sign('t', 'ASCENSEUR', 'Retour au sol · 5 €', 1.6, FX - 0.09, ty + 2.95, tz, -PI / 2);
+  const ct = new TH.Mesh(new TH.PlaneGeometry(0.16, 0.32), callM); ct.position.set(FX - 0.065, ty + 1.2, tz + 0.95); ct.rotation.y = -PI / 2; root.add(ct);
+  /* murs de la cage côté appartement (bronze sombre) */
+  const cw = mat(0x34281f, 0.55, 0.35), C = 282.45, ky = (ty + C) / 2, kh = C - ty;
+  box(root, cw, 0.1, kh, 2.4, T.x - 4.05, ky, T.z - 5.25); box(root, cw, 2.4, kh, 0.1, T.x - 5.25, ky, T.z - 4.05);
+  for (const z of [T.z - 6.0, T.z - 4.5]) box(root, M.brass, 0.012, kh - 0.2, 0.04, T.x - 3.995, ky, z); for (const x of [T.x - 6.0, T.x - 4.5]) box(root, M.brass, 0.04, kh - 0.2, 0.012, x, ky, T.z - 3.995);
+  box(root, M.dark, 2.3, 0.3, 2.3, tx, C - 0.2, tz); cyl(root, M.dark, 0.3, 0.3, 0.25, tx, C - 0.5, tz, PI / 2, 0, 0, 20);
+  colAABB(T.x - 4.1, T.z - 6.45, T.x - 4.0, T.z - 4.0, ty - 0.5, C); colAABB(T.x - 6.45, T.z - 4.1, T.x - 4.0, T.z - 4.0, ty - 0.5, C);
+  /* ----- cabine garée : murs solides, porte qui bloque tant qu'elle est fermée */
+  for (const k of ['g', 't']) {
+    const [x, y, z] = elvPark12(k), X = 0.95, fx = k === 'g' ? WX : FX;
+    colAABB(x + X - 0.05, z - X, x + X + 0.05, z + X, y - 0.3, y + 2.6); colAABB(x - X, z - X - 0.05, x + X, z - X + 0.05, y - 0.3, y + 2.6); colAABB(x - X, z + X - 0.05, x + X, z + X + 0.05, y - 0.3, y + 2.6);
+    colAABB(fx, z - X, x - X + 0.05, z - 0.52, y - 0.3, y + 2.6); colAABB(fx, z + 0.52, x - X + 0.05, z + X, y - 0.3, y + 2.6);
+    colAABB(x - X, z - X, x + X, z + X, y - 0.3, y + 0.07);
+    colAABB(fx - 0.06, z - 0.55, x - X + 0.02, z + 0.55, y - 0.3, y + 2.6); ELV12.cols[k] = COL[COL.length - 1];
+  }
+  /* ----- rails : poutre-treillis sous la voie inclinée, rails de guidage, puis rails verticaux dans le fût */
+  const seg = [], add = (a, b, w, d, m) => seg.push([a, b, w, d, m]);
+  const P = []; for (let y = 0; y <= 126; y += 3) P.push(elvAtY12(y));
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; for (const s of [-1, 1]) add([a[0], a[1] - 0.1, a[2] + s * 0.55], [b[0], b[1] - 0.1, b[2] + s * 0.55], 0.09, 0.12, 0); add([a[0], a[1] - 0.48, a[2]], [b[0], b[1] - 0.48, b[2]], 0.55, 0.6, 1); }
+  for (const s of [-1, 1]) add([tx + 1.03, 118, tz + s * 0.55], [tx + 1.03, ty + 5.4, tz + s * 0.55], 0.09, 0.12, 0);
+  for (let y = 126; y < ty; y += 10) add([tx + 1.03, y, tz - 0.6], [tx + 1.03, y, tz + 0.6], 0.08, 0.08, 0);
+  const geo = new TH.BoxGeometry(1, 1, 1), mk = (mat, list) => { const im = new TH.InstancedMesh(geo, mat, list.length), m4 = new TH.Matrix4(), Yv = new TH.Vector3(), Xv = new TH.Vector3(), Zv = new TH.Vector3(), up = new TH.Vector3(0, 1, 0), S = new TH.Vector3(), p = new TH.Vector3();
+    list.forEach(([a, b, w, d], i) => { Yv.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const len = Yv.length(); Yv.normalize(); Xv.crossVectors(Yv, up); if (Xv.lengthSq() < 1e-6) Xv.set(1, 0, 0); Xv.normalize(); Zv.crossVectors(Xv, Yv).normalize(); m4.makeBasis(Xv, Yv, Zv); m4.scale(S.set(w, len + 0.02, d)); m4.setPosition(p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)); im.setMatrixAt(i, m4); });
+    im.frustumCulled = false; im.castShadow = true; im.receiveShadow = true; root.add(im); return im; };
+  mk(mat(0x2a2c2e, 0.4, 0.8), seg.filter((q) => !q[4])); const gi = mk(MAT.eiffel, seg.filter((q) => q[4])); gi.customDepthMaterial = eifDepthMat12();
+  /* câbles du fût (suivent la cabine) */
+  ELV12.cab = elvCabin12(true); root.add(ELV12.cab); ELV12.cables = [];
+  for (const s of [-0.2, 0, 0.2]) { const c = new TH.Mesh(new TH.CylinderGeometry(0.012, 0.012, 1, 5), mat(0x2a2a2a, 0.5, 0.8)); c.userData.s = s; c.castShadow = false; root.add(c); ELV12.cables.push(c); }
+  try { root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.receiveShadow === undefined) o.receiveShadow = true; }); elvMerge12(root, new Set([ELV12.cab, ...ELV12.cables, ...ELV12.leaves.g, ...ELV12.leaves.t])); } catch (e) { console.warn('[ascenseur] fusion', e); }
+  elvPlace12(elvPark12(ELV12.at)); elvDispSet12('0 · SOL', 0);
+  /* ----- ce qu'on peut faire (E) */
+  INTER.push({ x: WX - 0.08, y: 1.2, z: gz + 0.86, r: 0.45, kind: 'x7', open: false, parts: [], cols: [], elv12: 'g', ui: () => elvCallUI12('g') });
+  INTER.push({ x: FX - 0.08, y: ty + 1.2, z: tz + 0.95, r: 0.45, kind: 'x7', open: false, parts: [], cols: [], elv12: 't', ui: () => elvCallUI12('t') });
+  ELV12.cop = { x: 0, y: 0, z: 0, r: 0.42, kind: 'x7', open: false, parts: [], cols: [], elv12: 'c', ui: () => elvCopUI12() }; INTER.push(ELV12.cop);
+  elvCopPos12();
+}
+function elvKiosks12() { try { elvBuild12(); } catch (e) { console.warn('[ascenseur]', e); } }
+function elvPlace12(p) {
+  const E = ELV12; E.cab.position.set(p[0], p[1], p[2]); E.cab.updateMatrixWorld(true);
+  const top = Math.max(p[1] + 3.0, 124), on = p[1] > 116; for (const c of E.cables) { c.visible = on; if (on) { const h = E.TOP + 5.3 - (p[1] + 2.9); c.scale.set(1, Math.max(0.1, h), 1); c.position.set(p[0] + c.userData.s, p[1] + 2.9 + h / 2, p[2]); } }
+  void top;
+}
+function elvCopPos12() { const c = ELV12.cab.position; Object.assign(ELV12.cop, { x: c.x - 0.53, y: c.y + 1.38, z: c.z - 0.9 }); }
+/* ---------------------------------------------------------------- états */
+const elvIn12 = () => { const c = ELV12.cab && ELV12.cab.position; return !!c && Math.abs(PL.pos.x - c.x) < 0.88 && Math.abs(PL.pos.z - c.z) < 0.88 && PL.pos.y > c.y - 0.5 && PL.pos.y < c.y + 1.2; };
+const elvNear12 = (k) => { const p = elvPark12(k); return Math.hypot(PL.pos.x - p[0], PL.pos.z - p[2]) < 9 && Math.abs(PL.pos.y - p[1]) < 4; };
+function elvCallUI12(k) {
+  const E = ELV12; if (E.on) return { title: 'Ascenseur', sub: 'La cabine est en route', acts: [] };
+  if (E.st === 'called') return { title: 'Ascenseur', sub: 'La cabine arrive…', acts: [] };
+  if (E.at === k && E.want === 1) return { title: 'Ascenseur', sub: 'Portes ouvertes · entre dans la cabine', acts: [] };
+  return { title: 'Ascenseur', sub: (k === 'g' ? 'Sommet de la Tour · 276 m' : 'Retour au sol') + ' · <span class="price">5 €</span> le trajet (payé en cabine)', acts: [act('E', 'Appeler', () => elvCall12(k))] };
+}
+function elvCopUI12() {
+  const E = ELV12; if (E.on) return { title: 'Ascenseur', sub: `En route · ${Math.round(E.cab.position.y)} m`, acts: [] };
+  if (!elvIn12()) return null; if (E.st === 'closing') return { title: 'Ascenseur', sub: 'Fermeture des portes…', acts: [] };
+  const up = E.at === 'g', a = [act('E', up ? 'Monter au sommet · 5 €' : 'Descendre au sol · 5 €', () => elvRide12(up))];
+  a.push(act('F', E.want ? 'Fermer les portes' : 'Ouvrir les portes', () => { E.want = E.want ? 0 : 1; elvSnd12('door'); }));
+  return { title: 'Ascenseur · pilier Nord', sub: up ? 'Le sommet, 276 m · <span class="price">5 €</span>' + (ECO.owned.eiffel12 ? ' · chez toi en haut' : '') : 'Retour au sol · <span class="price">5 €</span>', acts: a };
+}
+function elvCall12(k) {
+  const E = ELV12; if (E.on || E.st === 'called') return; elvSnd12('btn');
+  if (E.at === k) { E.want = 1; E.idleT = 0; elvSnd12('door'); return; }
+  E.st = 'called'; E.callT = 4.5; E.callK = k; elvDispSet12(k === 'g' ? '▼ arrive' : '▲ arrive', k === 'g' ? -1 : 1);
+}
+function elvRide12(up, joined) {
+  const E = ELV12; if (E.on || E.st === 'closing' || E.st === 'called' || E.at !== (up ? 'g' : 't') || !elvIn12()) return;
+  if (!payBig9(5)) { sfxV3('deny'); toast('Le trajet coûte 5 €'); return; }
+  refreshMoney(); floatMsg(`Ascenseur · <span class="g">− 5 €</span> · ${up ? 'direction le sommet' : 'retour au sol'}`); elvSnd12('btn');
+  E.st = 'closing'; E.want = 0; E.dir = up ? 1 : -1; E.joined = !!joined; if (E.door > 0.01) elvSnd12('door');
+  if (!joined && MP11.on) for (const p of MP11.peers.values()) if (p.reach() && p.game()) p.sendR({ k: 'el', d: up ? 1 : 0 });
+}
+/* un pote appuie sur le bouton : si je suis dans la même cabine (même palier, portes ouvertes), je pars aussi */
+function elvJoin12(p, o) { const E = ELV12; if (!ON12 || !E.built || E.on || E.st === 'closing' || E.at !== (o.d ? 'g' : 't') || !elvIn12() || !p.av) return; const q = p.av.pos; if (Math.hypot(q.x - E.cab.position.x, q.z - E.cab.position.z) > 3) return; elvRide12(!!o.d, true); }
+function elvStart12() {
+  const E = ELV12, P = elvPath12(); if (E.dir < 0) P.reverse(); P.L = null; const c = E.cab.position;
+  Object.assign(E, { on: true, t: 0, dur: E.dir > 0 ? 34 : 30, path: P, st: 'ride', lx: clamp(PL.pos.x - c.x, -0.58, 0.58), lz: clamp(PL.pos.z - c.z, -0.58, 0.58), lodT: 0 });
+  elvSnd12('hum'); if (E.cols.g) E.cols.g.off = false; if (E.cols.t) E.cols.t.off = false;
+}
+function elvArrive12() {
+  const E = ELV12, k = E.dir > 0 ? 't' : 'g'; E.on = false; E.at = k; E.st = 'idle'; E.want = 1; E.idleT = 0; const p = elvPark12(k); elvPlace12(p);
+  PL.pos.set(p[0] + E.lx, p[1] + 0.07, p[2] + E.lz); PL.vel.set(0, 0, 0); PL.safe.copy(PL.pos); PL.camY = PL.pos.y + 1.68;
+  elvSnd12('stop'); elvSnd12('ding'); elvDispSet12(k === 't' ? '3 · SOMMET' : '0 · SOL', 0);
+  updateInside(1); updateLOD(); updateShadow(true); if (k === 't') floatMsg('Le sommet · <span class="g">276 m</span> au-dessus de Paris');
+}
+/* ---------------------------------------------------------------- chaque image */
+const _elvV12 = new THREE.Vector3();
+function elvTick12(dt) {
+  const E = ELV12; if (!E.built) return;
+  /* portes : cabine et palier ensemble */
+  const tgt = E.st === 'closing' ? 0 : E.want, sp = dt / 1.35; if (E.door !== tgt) E.door = tgt > E.door ? Math.min(tgt, E.door + sp) : Math.max(tgt, E.door - sp);
+  const e = E.door * E.door * (3 - 2 * E.door), CL = E.cab.userData.leaves; CL.forEach((v, i) => { v.position.z = (i ? 1 : -1) * (0.255 + e * 0.47); });
+  for (const k of ['g', 't']) { const here = E.at === k && !E.on; for (const v of E.leaves[k]) v.position.z = v.userData.z0 + v.userData.s * (here ? e * 0.5 : 0); if (E.cols[k]) E.cols[k].off = here && E.door > 0.7; }
+  if (E.st === 'closing' && E.door === 0) { if (elvIn12()) elvStart12(); else { E.st = 'idle'; } }
+  /* rechargée dans la cage de l'autre palier (partie quittée dans la cabine) : la cabine y est */
+  if (!E.on && E.st === 'idle') { const o = E.at === 'g' ? 't' : 'g', q = elvPark12(o); if (Math.abs(PL.pos.x - q[0]) < 0.9 && Math.abs(PL.pos.z - q[2]) < 0.9 && Math.abs(PL.pos.y - q[1]) < 1.5) { E.at = o; elvPlace12(q); elvDispSet12(o === 't' ? '3 · SOMMET' : '0 · SOL', 0); } }
+  if (E.st === 'called') { E.callT -= dt; if (E.callT <= 0) { E.at = E.callK; E.st = 'idle'; E.want = 1; E.idleT = 0; elvPlace12(elvPark12(E.at)); elvSnd12('ding'); elvSnd12('door'); elvDispSet12(E.at === 't' ? '3 · SOMMET' : '0 · SOL', 0); } }
+  /* portes ouvertes et personne : elles se referment */
+  if (!E.on && E.want && E.st === 'idle') { const p = E.cab.position; E.idleT = Math.hypot(PL.pos.x - p.x, PL.pos.z - p.z) > 3.5 || Math.abs(PL.pos.y - p.y) > 3 ? E.idleT + dt : 0; if (E.idleT > 6) { E.want = 0; elvSnd12('door'); } }
+  /* la cabine de ta bande en route au même endroit : on cache la mienne (garée) pour ne pas en voir deux */
+  let hide = false; if (!E.on && MP11.on) for (const p of MP11.peers.values()) if (p.av && p.av.cab && p.av.cab.visible && p.av.cab.position.distanceTo(E.cab.position) < 3) hide = true; E.cab.visible = !hide;
+  if (E.on) {
+    E.t += dt; const k = clamp(E.t / E.dur, 0, 1), p = elvAt12(E.path, k); elvPlace12(p);
+    elvDispSet12(`${Math.max(0, Math.round(p[1]))} m`, E.dir);
+    if (k >= 1) elvArrive12();
+    E.lodT -= dt; if (E.lodT <= 0) { E.lodT = 1.2; try { updateLOD(); updateShadow(); } catch (er) { } }
+    if (E.hum) { const v = Math.min(1, Math.min(k, 1 - k) * 8); E.hum.g.gain.setTargetAtTime(0.05 * v * (SET.vol ?? 1), ACTX.currentTime, 0.2); }
+  }
+  elvCopPos12();
+}
+/* pendant le trajet : on marche dans la cabine, on regarde où l'on veut */
+{ const _up = updatePlayer; updatePlayer = function (dt) {
+  if (ON12 && ELV12.built) { try { elvTick12(dt); } catch (e) { console.warn('[ascenseur]', e); } }
+  if (!ELV12.on) return _up(dt);
+  const E = ELV12, c = E.cab.position, f = (KEYS.KeyW || KEYS.ArrowUp ? 1 : 0) - (KEYS.KeyS || KEYS.ArrowDown ? 1 : 0), r = (KEYS.KeyD || KEYS.ArrowRight ? 1 : 0) - (KEYS.KeyA || KEYS.ArrowLeft ? 1 : 0);
+  const sy = Math.sin(PL.yaw), cy = Math.cos(PL.yaw); let wx = -sy * f + cy * r, wz = -cy * f - sy * r; const wl = Math.hypot(wx, wz); if (wl > 0) { wx /= wl; wz /= wl; }
+  E.lx = clamp(E.lx + wx * 2.2 * dt, -0.58, 0.58); E.lz = clamp(E.lz + wz * 2.2 * dt, -0.58, 0.58);
+  PL.pos.set(c.x + E.lx, c.y + 0.07, c.z + E.lz); PL.vel.set(0, 0, 0); PL.onGround = true; PL.crouch = false; PL.camY = PL.pos.y + 1.68; PL.safe.copy(PL.pos);
+  if (wl > 0) PL.bob += dt * 9.5; else PL.bob *= 0.9;
+  camera.position.set(PL.pos.x, PL.camY + Math.sin(PL.bob) * (wl > 0 ? 0.025 : 0), PL.pos.z); camera.rotation.set(PL.pitch, PL.yaw, 0);
+}; }
+/* ---------------------------------------------------------------- les sons : bouton, portes, moteur, gong d'arrivée */
+function elvSnd12(kind) {
+  try {
+    if (!ACTX) ACTX = new (window.AudioContext || window.webkitAudioContext)(); const ac = ACTX, t0 = ac.currentTime + 0.01, vol = SET.vol === undefined ? 1 : SET.vol;
+    const out = ac.createGain(); out.gain.value = 0.22 * vol; out.connect(ac.destination);
+    const tone = (f, t, d, p, type = 'sine') => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0 + t); g.gain.exponentialRampToValueAtTime(p, t0 + t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d); o.connect(g); g.connect(out); o.start(t0 + t); o.stop(t0 + t + d + 0.05); };
+    const nz = (t, d, f, p, f2) => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * d), ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; fl.type = 'bandpass'; fl.frequency.setValueAtTime(f, t0 + t); if (f2) fl.frequency.linearRampToValueAtTime(f2, t0 + t + d); fl.Q.value = 0.8; g.gain.setValueAtTime(0.0001, t0 + t); g.gain.exponentialRampToValueAtTime(p, t0 + t + d * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d); s.connect(fl); fl.connect(g); g.connect(out); s.start(t0 + t); };
+    if (kind === 'btn') { tone(2200, 0, 0.05, 0.12, 'square'); }
+    else if (kind === 'ding') { tone(1318.5, 0, 1.3, 0.35); tone(1046.5, 0.42, 1.6, 0.32); }
+    else if (kind === 'door') { nz(0, 1.3, 380, 0.25, 260); tone(90, 1.2, 0.18, 0.2, 'triangle'); }
+    else if (kind === 'stop') { nz(0, 0.5, 160, 0.3); if (ELV12.hum) { const h = ELV12.hum; ELV12.hum = null; h.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.15); setTimeout(() => { try { h.o.stop(); h.s.stop(); } catch (e) { } }, 900); } }
+    else if (kind === 'hum') {
+      if (ELV12.hum) return; const g = ac.createGain(); g.gain.value = 0.0001; g.connect(ac.destination);
+      const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 52; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180; o.connect(lp); lp.connect(g); o.start();
+      const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), a = b.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; const s = ac.createBufferSource(); s.buffer = b; s.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.6; const sg = ac.createGain(); sg.gain.value = 0.6; s.connect(bp); bp.connect(sg); sg.connect(g); s.start();
+      ELV12.hum = { g, o, s };
+    }
+  } catch (e) { }
+}
+/* ---------------------------------------------------------------- les cabines de ta bande */
+{ const _au = Av11.prototype.update; Av11.prototype.update = function (dt) {
+  _au.call(this, dt); const on = !!(this.S && (this.S.f & 512) && this.g && this.g.visible);
+  if (on && !this.cab) { this.cab = elvCabin12(false); scene.add(this.cab); }
+  if (this.cab) {
+    let vis = on; if (on) { const q = elvAtY12(this.pos.y - 0.07); this.cab.position.set(q[0], q[1], q[2]);
+      /* dans la même cabine que moi : pas de seconde cabine, et son personnage est recalé dans la mienne (le réseau a un temps de retard) */
+      const C = ELV12.cab && ELV12.cab.position; if (ELV12.on && C && Math.abs(this.cab.position.y - C.y) < 14 && Math.hypot(this.cab.position.x - C.x, this.cab.position.z - C.z) < 6) { vis = false; this.g.position.set(C.x + clamp(this.pos.x - q[0], -0.6, 0.6), C.y + 0.07, C.z + clamp(this.pos.z - q[2], -0.6, 0.6)); } }
+    this.cab.visible = vis;
+  }
+}; }
 { const _ad = Av11.prototype.dispose; Av11.prototype.dispose = function () { if (this.cab) { scene.remove(this.cab); this.cab = null; } return _ad.call(this); }; }
-/* les guichets : au pied du pilier, et au sommet */
-function elvKiosks12() {
-  if (!ON12 || ELV12.k) return; ELV12.k = 1; const T = TOWER, { mat, box, glass, glow } = M6, c = 34.5, sx = ELV12.LEG[0], sz = ELV12.LEG[1];
-  const g = new THREE.Group(); g.position.set(T.x + sx * c, 0, T.z + sz * c); g.rotation.y = Math.atan2(-sx, -sz); g.userData.rxKeep = 1; scene.add(g);
-  const st = mat(0x3a4044, 0.45, 0.75); box(g, mat(0x1d2122, 0.6, 0.3), 3.2, 0.12, 2.6, 0, 0.06, 0, 0.01); for (const x of [-1.55, 1.55]) box(g, st, 0.1, 2.9, 0.1, x, 1.45, 1.25); box(g, st, 3.2, 0.12, 0.12, 0, 2.95, 1.25);
-  box(g, mat(0x5a3a22, 0.6, 0.1), 1.0, 1.05, 0.5, -1.0, 0.55, 1.0, 0.02);
-  const sign = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: 0xffffff, emissiveIntensity: 1.2, emissiveMap: M6.tex('elv12s', 512, 128, (cx, w, h) => { cx.fillStyle = '#0d1a12'; cx.fillRect(0, 0, w, h); cx.fillStyle = '#e8f6ee'; cx.font = '400 54px Bungee, Impact'; cx.textAlign = 'center'; cx.fillText('ASCENSEUR', w / 2, 62); cx.fillStyle = '#42e05f'; cx.font = '700 34px Rubik'; cx.fillText('Sommet · 5 €', w / 2, 108); }) });
-  const sm = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), sign); sm.position.set(0, 3.3, 1.26); g.add(sm); box(g, st, 2.0, 0.56, 0.06, 0, 3.3, 1.22);
-  g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
-  const w = (lx, lz) => { const a = g.rotation.y; return [g.position.x + lx * Math.cos(a) + lz * Math.sin(a), g.position.z - lx * Math.sin(a) + lz * Math.cos(a)]; };
-  const [kx, kz] = w(0.5, 1.2); INTER.push({ x: kx, y: 1.2, z: kz, r: 0.9, kind: 'x7', open: false, parts: [], cols: [], elv12: 1, ui: () => (ELV12.on || SET7.on ? null : { title: 'Ascenseur de la Tour', sub: 'Le sommet, 276 m · <span class="price">5 €</span>' + (ECO.owned.eiffel12 ? ' · chez toi en haut' : ''), acts: [act('E', 'Monter · 5 €', () => elvGo12(true))] }) });
-  const [hx, hz] = elvShaft12(); INTER.push({ x: hx, y: ELV12.TOP + 1.2, z: hz + 0.9, r: 0.8, kind: 'x7', open: false, parts: [], cols: [], elv12: 1, ui: () => (ELV12.on || SET7.on ? null : { title: 'Ascenseur', sub: 'Retour au sol · <span class="price">5 €</span>', acts: [act('E', 'Descendre · 5 €', () => elvGo12(false))] }) });
-}
+
+/* en altitude, l'air est plus clair : la vue du sommet porte loin */
+/* de loin, le hall et la cabine ne se dessinent pas */
+{ const _ul = updateLOD; updateLOD = function () { _ul(); if (ELV12.root) { const d = Math.hypot(camera.position.x - TOWER.x, camera.position.z - TOWER.z); ELV12.root.visible = ELV12.on || d < 190 || camera.position.y > 100; } }; }
+{ const _as = applySky8; applySky8 = function (force) { _as(force); try { const y = camera.position.y; if (y > 40) { const q = clamp((y - 40) / 180, 0, 1), k = 1 - 0.55 * q * q * (3 - 2 * q); scene.fog.density *= k; if (waterMat && waterMat.uniforms.fogDensity) waterMat.uniforms.fogDensity.value = scene.fog.density; } } catch (e) { } }; }
+
+/* sauvegarde pendant un trajet : on reprendra sur le palier d'arrivée, devant la porte */
+{ const _ss = saveStory; saveStory = function () { _ss(); try { if (ON12 && ELV12.on) { const up = ELV12.dir > 0, p = up ? [TOWER.x - 7.6, ELV12.TOP + 0.05, TOWER.z - EIF12.SH] : [elvPark12('g')[0] - 2.4, 0.05, elvPark12('g')[2]]; STORY.pos = [+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), up ? PI / 2 : -PI / 2]; if (!NOSAVE.on) localStorage.setItem(STORY_KEY, JSON.stringify(STORY)); } } catch (e) { } }; }
 
 
 // ===================================================================== V12 · NOUVELLES PLANQUES EN LIGNE
@@ -26940,50 +27380,58 @@ if (ON12) {
 /* la maison du jardinier crée ses fenêtres au milieu de la ville : on les range à la fin (les fenêtres déjà occupées des
    anciennes parties gardent leur numéro) */
 { const _hs = house; house = function (o) { const n0 = WINDOWS.length, r = _hs(o); if (ON12 && o && o.k === 2 && SALE_HOUSES[2] && SALE_HOUSES[2].id === 'jardin12' && o.villa12 !== 0) { WIN12.push(...WINDOWS.splice(n0)); } return r; }; }
-/* le cabinet opaque du 3e étage disparaît : à la place, l'appartement vitré */
-function stripCabin12() {
-  const T = TOWER; if (!EIFFEL || !EIFFEL.children[0]) return;
-  for (const m of EIFFEL.children[0].children) {
-    const g = m.geometry; if (!g || !g.index || !g.attributes.position) continue; const P = g.attributes.position.array, I = g.index.array, k = [];
-    const ins = (i) => Math.abs(P[3 * i] - T.x) <= 6.62 && Math.abs(P[3 * i + 2] - T.z) <= 6.62 && P[3 * i + 1] >= 276.79 && P[3 * i + 1] <= 282.51;
-    for (let t = 0; t < I.length; t += 3) if (!(ins(I[t]) && ins(I[t + 1]) && ins(I[t + 2]))) k.push(I[t], I[t + 1], I[t + 2]);
-    if (k.length !== I.length) g.setIndex(k);
-  }
-}
+/* le sommet : appartement vitré (cabine du 3e étage), cage d'ascenseur dans son angle nord-ouest, terrasse panoramique tout
+   autour (3,75 m de large), garde-corps en verre surmonté d'une lisse en bois de 40 cm (on y pose les jardinières) */
 function eiffelTop12() {
-  const T = TOWER, Y = 276.82, C = 282.45, h = 6.45, W = 2 * h, ID = 'eiffel12';
+  const T = TOWER, Y = 276.82, C = 282.45, h = 6.45, W = 2 * h, ID = 'eiffel12', R0 = 10.2, R1 = 10.6;
   const A = [T.x - h, T.z + h], B = [T.x + h, T.z + h], Cc = [T.x + h, T.z - h], D = [T.x - h, T.z - h];
   const S = [frame(...A, ...B), frame(...B, ...Cc), frame(...Cc, ...D), frame(...D, ...A)];
-  const win = [[0.8, 5.4], [7.5, 12.1]].map(([a, b]) => ({ a, b, ya: Y + 0.45, yb: Y + 2.9, win: true }));
-  const door = { a: h - 0.5, b: h + 0.5, ya: Y, yb: Y + 2.2 };
+  const ya = Y + 0.3, yb = Y + 4.6, big = [[0.35, 4.15], [4.45, 8.45], [8.75, 12.55]];
+  const WINS = [big, big, [[0.35, 5.6], [7.3, 10.2]], [[2.75, 7.55], [7.85, 12.55]]];
+  const DOORS = [null, null, { a: h - 0.5, b: h + 0.5, ya: Y, yb: Y + 2.2 }, { a: 0.7, b: 1.8, ya: Y, yb: Y + 2.2 }];
   S.forEach((G, k) => {
-    const hs = k === 2 ? [win[0], door, win[1]] : win;
+    const win = WINS[k].map(([a, b]) => ({ a, b, ya, yb, win: true })), hs = DOORS[k] ? [...win, DOORS[k]] : win;
     at(T.x, T.z); lod(3); layer(L.METAL); colHex('#4f4236');
     wallHoles(G, 0, W, Y, C + 0.05, hs.map((q) => ({ ua: q.a, ub: q.b, ya: q.ya, yb: q.yb })));
-    for (const q of win) glassWin(G, q.a, q.b, q.ya, q.yb, -0.05, { metal: true, nx: 2, ny: 0 });
+    for (const q of win) glassWin(G, q.a, q.b, q.ya, q.yb, -0.05, { metal: true, nx: q.b - q.a > 4.2 ? 2 : 1, ny: 1, fc: [0.2, 0.16, 0.12] });
     atInt(ID); lod(1); iwall(G, 'front', 0, W, -0.1, Y, C, hs, { lay: L.WALLW, col: WALL_C, plinth: true, rev: 0.1 });
   });
-  atInt(ID); lod(1); layer(L.PARQUET); color(PARQ_C); hquad(S[0], 0, W, -W, 0, Y, true);
+  /* plancher (percé à l'aplomb de la cage), plafond */
+  atInt(ID); lod(1); layer(L.PARQUET); color(PARQ_C); hquad(S[0], 2.4, W, -W, 0, Y, true); hquad(S[0], 0, 2.4, -W + 2.4, 0, Y, true);
   layer(L.WALLW); color(CEIL_C); hquad(S[0], 0, W, -W, 0, C, false);
-  colLevel(S[0], W, W, Y - 0.5, C, [[0.1, W - 0.1, -W + 0.1, -0.1], [h - 0.5, h + 0.5, -W, -W + 0.1]]);
-  colF(S[0], 0, W, -W, 0, Y - 0.8, Y); colF(S[0], 0, W, -W, 0, C, C + 0.3); colF(S[0], h - 0.5, h + 0.5, -W, -W + 0.1, Y + 2.2, C);
-  /* terrasse et garde-corps (rebord de 30 cm : les jardinières s'y posent) */
-  colAABB(T.x - 8.6, T.z - 8.6, T.x + 8.6, T.z + 8.6, 275.9, 276.8);
+  colLevel(S[0], W, W, Y - 0.5, C, [[0.1, W - 0.1, -W + 0.1, -0.1], [h - 0.5, h + 0.5, -W, -W + 0.1], [0, 0.1, -W + 0.7, -W + 1.8]]);
+  colF(S[0], 0, W, -W, 0, Y - 0.8, Y); colF(S[0], 0, W, -W, 0, C, C + 0.3); colF(S[0], h - 0.5, h + 0.5, -W, -W + 0.1, Y + 2.2, C); colF(S[0], 0, 0.1, -W + 0.7, -W + 1.8, Y + 2.2, C);
+  /* terrasse et garde-corps */
+  colAABB(T.x - R1, T.z - R1, T.x + R1, T.z + R1, 275.9, 276.8);
   const RY = 277.92;
-  for (const [a, b, c, d] of [[-7.95, -7.95, 7.95, -7.55], [-7.95, 7.55, 7.95, 7.95], [-7.95, -7.55, -7.55, 7.55], [7.55, -7.55, 7.95, 7.55]]) { colAABB(T.x + a, T.z + b, T.x + c, T.z + d, 276.8, RY); RAIL12.push({ x0: T.x + a, z0: T.z + b, x1: T.x + c, z1: T.z + d, y: RY }); }
+  for (const [a, b, c, d] of [[-R1, -R1, R1, -R0], [-R1, R0, R1, R1], [-R1, -R0, -R0, R0], [R0, -R0, R1, R0]]) { colAABB(T.x + a, T.z + b, T.x + c, T.z + d, 276.8, RY); RAIL12.push({ x0: T.x + a, z0: T.z + b, x1: T.x + c, z1: T.z + d, y: RY }); }
   const N = S[2], pd = dyn({ type: 'hinge', F: N, u: h - 0.48, d: -0.06, y: Y, proto: protoLeafDoor(0.96, 2.15, 0.05, AT.pdoor, FRAME_C, false, { knobY: 1.0 }), sign: 1, maxA: 1.6, dur: 0.85 });
   const pc = fpt(N, h, -0.06);
-  inter({ x: pc[0], y: Y + 1.1, z: pc[1], r: 0.75, kind: 'door', what: 'la porte', prop: ID, parts: [pd], cols: [colFd(N, h - 0.5, h + 0.5, -0.11, -0.01, Y, Y + 2.2)] });
+  inter({ x: pc[0], y: Y + 1.1, z: pc[1], r: 0.75, kind: 'door', what: 'la porte de l’appartement', prop: ID, parts: [pd], cols: [colFd(N, h - 0.5, h + 0.5, -0.11, -0.01, Y, Y + 2.2)] });
   salePanel(ID, N, h + 1.3, 0.02, Y + 1.2, 1.0, 0.5);
   addProp({ id: ID, kind: 'Appartement', name: 'Sommet de la Tour Eiffel', price: 2600000, area: 160, desc: 'Vue à 360° sur Paris · 276 m · ascenseur 5 € le trajet', x: T.x + 14, z: T.z, entry: { x: T.x, z: T.z }, vols: [{ F: S[0], r: [0.1, W - 0.1, -W + 0.1, -0.1], y0: Y - 0.3, y1: C - 0.15 }] });
-  OPEN12.push({ id: ID, x0: T.x - 7.95, x1: T.x + 7.95, z0: T.z - 7.95, z1: T.z + 7.95, y0: Y - 0.4, y1: Y + 3.2, sun: 1 });
-  /* le garde-corps visible : lisse en bois sur poteaux d'acier, barreaux */
-  const { mat, box } = M6, g = new THREE.Group(); g.userData.rxKeep = 1; scene.add(g); const st = mat(0x6a5444, 0.55, 0.6), wd = mat(0x7a5a3a, 0.6);
-  for (const s of [-1, 1]) { box(g, wd, 15.9, 0.06, 0.4, T.x, RY - 0.03, T.z + s * 7.75); box(g, wd, 0.4, 0.06, 15.1, T.x + s * 7.75, RY - 0.03, T.z); }
-  for (let i = 0; i <= 26; i++) { const u = -7.8 + i * 0.6; for (const s of [-1, 1]) { box(g, st, 0.03, 1.08, 0.03, T.x + u, 276.8 + 0.54, T.z + s * 7.88); box(g, st, 0.03, 1.08, 0.03, T.x + s * 7.88, 276.8 + 0.54, T.z + u); } }
+  OPEN12.push({ id: ID, x0: T.x - R0, x1: T.x + R0, z0: T.z - R0, z1: T.z + R0, y0: Y - 0.4, y1: Y + 3.2, sun: 1 });
+  /* le garde-corps : verre clair entre des montants fins, lisse en chêne de 40 cm */
+  const { mat, box } = M6, g = new THREE.Group(); g.userData.rxKeep = 1; scene.add(g); const st = mat(0x3a2c21, 0.5, 0.3), wd = mat(0x6b4a2e, 0.55, 0.02), gl = M6.glass(0xd8ecef, 0.12, 0.03), R = (R0 + R1) / 2;
+  for (const s of [-1, 1]) { box(g, wd, 2 * R1, 0.07, R1 - R0, T.x, RY - 0.035, T.z + s * R); box(g, wd, R1 - R0, 0.07, 2 * R0, T.x + s * R, RY - 0.035, T.z); }
+  for (const s of [-1, 1]) { const p1 = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 1.0), gl); p1.position.set(T.x, 277.36, T.z + s * R); g.add(p1); const p2 = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 1.0), gl); p2.position.set(T.x + s * R, 277.36, T.z); p2.rotation.y = PI / 2; g.add(p2); }
+  for (let u = -R; u <= R + 0.01; u += 1.6) for (const s of [-1, 1]) { box(g, st, 0.05, 1.05, 0.05, T.x + u, 277.36, T.z + s * R); box(g, st, 0.05, 1.05, 0.05, T.x + s * R, 277.36, T.z + u); }
+  for (const s of [-1, 1]) { box(g, st, 2 * R, 0.05, 0.05, T.x, 276.86, T.z + s * R); box(g, st, 0.05, 0.05, 2 * R, T.x + s * R, 276.86, T.z); }
+  /* l'enseigne de l'appartement, au-dessus de sa porte (face nord) — rien à voir avec l'ascenseur (face ouest) */
+  const sm = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: 0xffffff, emissiveIntensity: 0.9, emissiveMap: elvTx12.sign('a', 'APPARTEMENT', 'Sommet de la Tour · porte d’entrée', 0, 0, 0) });
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), sm); sp.position.set(T.x, Y + 2.62, T.z - h - 0.04); sp.rotation.y = PI; g.add(sp);
   g.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; } });
-  ELV12.SHAFT = [T.x + 7.05, T.z];
+  ELV12.SHAFT = [T.x - EIF12.SH, T.z - EIF12.SH];
 }
+/* la cage de l'ascenseur n'est pas un coin de l'appartement : on n'y pose rien */
+const inCore12 = (x, y, z) => ON12 && x > TOWER.x - 6.6 && x < TOWER.x - 3.9 && z > TOWER.z - 6.6 && z < TOWER.z - 3.9 && y > 275 && y < 284;
+/* anciennes jardinières posées sur l'ancien garde-corps (à 7,75 m de l'axe) : on les décale sur le nouveau (10,4 m) */
+function railMig12() {
+  if (!ON12) return; const T = TOWER;
+  for (const r of GROW.placed || []) { if (r.id !== 'rail12' || Math.abs(r.y - 277.92) > 0.2) continue; const dx = r.x - T.x, dz = r.z - T.z;
+    if (Math.abs(Math.abs(dz) - 7.75) < 0.3 && Math.abs(dx) < 8.1) r.z = T.z + Math.sign(dz) * 10.4; else if (Math.abs(Math.abs(dx) - 7.75) < 0.3 && Math.abs(dz) < 8.1) r.x = T.x + Math.sign(dx) * 10.4; }
+}
+{ const _mb = migrateBag; migrateBag = function () { try { railMig12(); } catch (e) { } return _mb.apply(this, arguments); }; }
 /* la péniche de la Tour : même bateau que la péniche habitable, amarré au quai bas face à la Tour */
 function boat12() {
   const keep = PROP_BY_ID.peniche, nD = DYN.length, nI = INTER.length, nP = PROPS.length;
@@ -26994,7 +27442,7 @@ function boat12() {
 }
 /* le jardin de la Maison du jardinier : zone ouverte en plein soleil */
 function garden12() { const p = PROP_BY_ID.jardin12; if (!p) return; OPEN12.push({ id: 'jardin12', x0: 142.4, x1: 159.3, z0: 213.5, z1: 228.5, y0: -0.6, y1: 4, sun: 1 }); }
-{ const _lm = genLandmarks; genLandmarks = function (s) { _lm(s); if (!ON12) return; try { stripCabin12(); eiffelTop12(); } catch (e) { console.warn('[sommet]', e); } try { boat12(); } catch (e) { console.warn('[péniche]', e); } try { garden12(); } catch (e) { console.warn('[jardin]', e); } if (WIN12.length) WINDOWS.push(...WIN12.splice(0)); }; }
+{ const _lm = genLandmarks; genLandmarks = function (s) { _lm(s); if (!ON12) return; let ex12 = []; try { const n0 = WINDOWS.length; eiffelTop12(); const ew = WINDOWS.splice(n0); WINDOWS.push(...ew.slice(0, 8)); ex12 = ew.slice(8); } catch (e) { console.warn('[sommet]', e); } try { boat12(); } catch (e) { console.warn('[péniche]', e); } try { garden12(); } catch (e) { console.warn('[jardin]', e); } if (WIN12.length) WINDOWS.push(...WIN12.splice(0)); WINDOWS.push(...ex12); }; }
 /* les zones ouvertes font partie de la planque (poser des objets, y être « chez soi ») ; ajoutées après l'éclairage des pièces */
 { const _ri = rxInit; rxInit = function () { _ri(); for (const o of OPEN12) { const P = PROP_BY_ID[o.id]; if (P && !P.vols.some((v) => v.open12)) P.vols.push({ F: frame(0, 0, 1, 0), r: [o.x0, o.x1, o.z0, o.z1], y0: o.y0, y1: o.y1, open12: 1 }); } }; }
 { const _rr = rxInitRooms; rxInitRooms = function () { _rr(); for (const r of RXR.rooms) if (r.y0 > 90) r.ign = 1e4; }; }
@@ -27002,7 +27450,7 @@ function garden12() { const p = PROP_BY_ID.jardin12; if (!p) return; OPEN12.push
 { const _la = lightAt; lightAt = function (rt) { const o = _la(rt); const r = rt.rec; if (!ON12 || !openAt12(r.x, r.y + 0.3, r.z)) return o; const hr = hourNow(); if (hr >= 7 && hr < 20) { const k = Math.sin(clamp((hr - 7) / 13, 0, 1) * PI) * (1 - 0.55 * (GFX8.skyK || 0)); o.ppfd += 780 * k; o.lamps++; o.any = true; o.cyc = o.cyc || '12/12'; o.short = true; } return o; }; }
 /* les jardinières de garde-corps : seulement sur un garde-corps ; et rien d'autre ne s'y pose */
 const onRail12 = (x, z, y) => RAIL12.some((R) => x >= R.x0 - 0.02 && x <= R.x1 + 0.02 && z >= R.z0 - 0.02 && z <= R.z1 + 0.02 && Math.abs(y - R.y) < 0.12);
-{ const _vp = validatePose; validatePose = function (id, pose) { const err = _vp(id, pose); if (!pose || !ON12) return err; const on = onRail12(pose.x, pose.z, pose.y); if (id === 'rail12') return err || (on ? err : 'Elle s’accroche seulement sur un garde-corps'); if (on && !err) return 'Le garde-corps, c’est pour les jardinières'; return err; }; }
+{ const _vp = validatePose; validatePose = function (id, pose) { const err = _vp(id, pose); if (!pose || !ON12) return err; if (inCore12(pose.x, pose.y, pose.z)) return 'Ici, c’est la cage de l’ascenseur'; const on = onRail12(pose.x, pose.z, pose.y); if (id === 'rail12') return err || (on ? err : 'Elle s’accroche seulement sur un garde-corps'); if (on && !err) return 'Le garde-corps, c’est pour les jardinières'; return err; }; }
 
 // ------------------------------------------------------------------ branchements dans le jeu
 TABS6.splice(Math.max(0, TABS6.findIndex((t) => t[0] === 'keys')), 0, ['band', 'Bande', 'shake']);
